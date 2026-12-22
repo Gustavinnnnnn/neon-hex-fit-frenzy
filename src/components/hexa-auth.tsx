@@ -58,11 +58,11 @@ export default function AuthScreen() {
         });
         if (error) throw error;
         if (data.session) await navigate({ to: "/plataforma" });
-        else setNotice("Confira seu e-mail e confirme o cadastro. Depois, entre na sua conta.");
+        else setNotice("Cadastro criado. Entre na sua conta para começar a jogar.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          setError("Não foi possível entrar. Confira e-mail, senha e a confirmação do cadastro.");
+          setError("Não foi possível entrar. Confira o e-mail e a senha informados.");
           return;
         }
         await navigate({ to: "/plataforma" });
