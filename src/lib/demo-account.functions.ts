@@ -51,7 +51,8 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
         credits: walletMap.get(a.user_id)?.credits ?? 0,
         sessions: history.length,
         best_score: history.reduce((n: number, s: any) => Math.max(n, s.score ?? 0), 0),
-        last_played_at: history[0]?.created_at ?? null,\n        last_access_at: u?.last_sign_in_at ?? null,
+        last_played_at: history[0]?.created_at ?? null,
+        last_access_at: u?.last_sign_in_at ?? null,
         history: history.slice(0, 20).map((s: any) => ({ score: s.score ?? 0, rounds: s.rounds ?? 0, created_at: s.created_at, status: s.status })),
       };
     });
@@ -112,7 +113,9 @@ export const manageDemoAccount = createServerFn({ method: 'POST' })
     } else if (data.action === 'toggle') {
       const result = await supabaseAdmin.from('hexa_demo_accounts').update({ active: data.active }).eq('user_id', data.user_id);
       if (result.error) throw new Error('Não foi possível alterar o status.');
-    } else if (data.action === 'name') {\n      const result = await supabaseAdmin.from('profiles').update({ display_name: data.name }).eq('id', data.user_id);\n      if (result.error) throw new Error('Não foi possível atualizar o nome.');\n    } else if (data.action === 'password') {
+    } else if (data.action === 'name') {
+      const result = await supabaseAdmin.from('profiles').update({ display_name: data.name }).eq('id', data.user_id);\n      if (result.error) throw new Error('Não foi possível atualizar o nome.');
+    } else if (data.action === 'password') {
       const result = await supabaseAdmin.auth.admin.updateUserById(data.user_id, { password: data.password });
       if (result.error) throw new Error('Não foi possível redefinir a senha.');
     } else {
