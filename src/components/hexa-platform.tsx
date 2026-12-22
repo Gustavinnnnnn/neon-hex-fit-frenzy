@@ -157,7 +157,19 @@ export default function Platform() {
               <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
-          <button className="play-button platform-home-cta" disabled aria-label="Jogar"><Play fill="currentColor" aria-hidden="true" /> JOGAR AGORA <ArrowRight aria-hidden="true" /></button>
+          {data.balance_cents < Math.round(n * 100) ? (
+            <button className="play-button platform-home-cta" disabled aria-label="Saldo insuficiente">
+              <Wallet aria-hidden="true" /> SALDO INSUFICIENTE
+            </button>
+          ) : (
+            <button
+              className="play-button platform-home-cta"
+              onClick={() => void navigate({ to: "/jogo", search: { mode: "tutorial" } })}
+              aria-label="Jogar"
+            >
+              <Play fill="currentColor" aria-hidden="true" /> JOGAR AGORA <ArrowRight aria-hidden="true" />
+            </button>
+          )}
         </section>
         <nav className="platform-nav platform-home-nav hexa-reference-nav" aria-label="Navegação da plataforma">
           <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
