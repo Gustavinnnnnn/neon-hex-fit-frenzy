@@ -108,9 +108,9 @@ begin
   'signups',(select count(*) from public.referrals where referrer_id=v_user),
   'depositors',(select count(distinct referred_user_id) from public.affiliate_commissions where affiliate_id=v_user),
   'deposits_cents',(select coalesce(sum(deposit_amount_cents),0) from public.affiliate_commissions where affiliate_id=v_user),
-  'earned_cents',(select coalesce(sum(greatest(commission_cents - (commission_cents*refunded_cents/nullif(deposit_amount_cents,0)),0)),0) from public.affiliate_commissions where affiliate_id=v_user and status<>'cancelled'),
-  'available_cents',(select coalesce(sum(greatest(commission_cents - (commission_cents*refunded_cents/nullif(deposit_amount_cents,0)),0)),0) from public.affiliate_commissions where affiliate_id=v_user and status='available'),
-  'paid_cents',(select coalesce(sum(commission_cents),0) from public.affiliate_commissions where affiliate_id=v_user and status='paid'),
+  'earned_cents',(select coalesce(sum(greatest(commission_cents - (round(commission_cents*refunded_cents::numeric/nullif(deposit_amount_cents,0))::integer),0)),0) from public.affiliate_commissions where affiliate_id=v_user and status<>'cancelled'),
+  'available_cents',(select coalesce(sum(greatest(commission_cents - (round(commission_cents*refunded_cents::numeric/nullif(deposit_amount_cents,0))::integer),0)),0) from public.affiliate_commissions where affiliate_id=v_user and status='available'),
+  'paid_cents',(select coalesce(sum(greatest(commission_cents-round(commission_cents*refunded_cents::numeric/nullif(deposit_amount_cents,0))::integer,0)),0) from public.affiliate_commissions where affiliate_id=v_user and status='paid'),
   'commissions',coalesce((select jsonb_agg(row_to_json(t) order by t.created_at desc) from (select c.id,c.deposit_amount_cents,c.commission_cents,c.refunded_cents,c.status,c.created_at,p.display_name from public.affiliate_commissions c join public.profiles p on p.id=c.referred_user_id where c.affiliate_id=v_user order by c.created_at desc limit 50)t),'[]'::jsonb),
   'payouts',coalesce((select jsonb_agg(row_to_json(t) order by t.requested_at desc) from (select id,amount_cents,status,requested_at,reviewed_at,note from public.affiliate_payout_requests where affiliate_id=v_user order by requested_at desc limit 30)t),'[]'::jsonb)
  ) into v_result;
@@ -126,7 +126,7 @@ begin
  if v_user is null then raise exception 'Entre na conta'; end if;
  if not exists(select 1 from public.affiliate_accounts where user_id=v_user and status='active') then raise exception 'Conta de afiliado não está ativa'; end if;
  if p_amount is null or p_amount<1000 or p_key_type not in ('cpf','cnpj','email','phone','random') or length(trim(coalesce(p_key,''))) not between 3 and 140 then raise exception 'Dados de saque inválidos'; end if;
- select coalesce(sum(greatest(commission_cents - (commission_cents*refunded_cents/nullif(deposit_amount_cents,0)),0)),0) into v_available from public.affiliate_commissions where affiliate_id=v_user and status='available';
+ select coalesce(sum(greatest(commission_cents - (round(commission_cents*refunded_cents::numeric/nullif(deposit_amount_cents,0))::integer),0)),0) into v_available from public.affiliate_commissions where affiliate_id=v_user and status='available';
  if v_available<p_amount then raise exception 'Saldo de comissão insuficiente'; end if;
  if v_available<>p_amount then raise exception 'Solicite o saldo total disponível em uma única solicitação'; end if;
  if exists(select 1 from public.affiliate_payout_requests where affiliate_id=v_user and status='requested') then raise exception 'Você já possui um pagamento em análise'; end if;
