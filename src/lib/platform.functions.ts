@@ -21,6 +21,8 @@ export const getPlatform = createServerFn({ method: "GET" })
         .eq("user_id", context.userId)
         .single(),
       context.supabase.from("fin_accounts").select("available_cents,reserved_cents").eq("user_id", context.userId).maybeSingle(),
+      context.supabase.rpc("hexa_is_demo", { p_user: context.userId }),
+      context.supabase.rpc("hexa_demo_account_usable", { p_user: context.userId }),
     ]);
     if (profile.error || wallet.error)
       throw new Error("Não foi possível carregar sua conta. Tente novamente.");
