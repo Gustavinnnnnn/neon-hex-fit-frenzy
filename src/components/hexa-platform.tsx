@@ -18,8 +18,6 @@ import {
   Headphones,
   Wallet,
   Zap,
-  Diamond,
-  Megaphone,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
