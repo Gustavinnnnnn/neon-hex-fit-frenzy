@@ -24,7 +24,10 @@ export const createTeamAccount = createServerFn({method:'POST'}).middleware([req
  const created=await supabaseAdmin.auth.admin.createUser({email:data.email,password:data.password,email_confirm:true,user_metadata:{display_name:data.name}});
  if(created.error || !created.data.user) throw new Error('Não foi possível criar. O e-mail pode já existir ou a senha ser fraca.');
  const result=await context.supabase.rpc('hexa_admin_action',{action_name:'team',payload:{user_id:created.data.user.id,role:data.role,permissions:data.permissions}});
- if(result.error) throw new Error('Conta criada sem permissões. Localize o usuário para atribuir o acesso.');
+ if(result.error) {
+  await supabaseAdmin.auth.admin.deleteUser(created.data.user.id).catch(() => ({ error: new Error('cleanup failed') }));
+  throw new Error('Não foi possível atribuir as permissões. A criação da conta foi revertida quando possível.');
+ }
  return {ok:true};
 });
 export const runSystemCheck = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
@@ -39,4 +42,19 @@ export const getBannerPreview = createServerFn({method:'GET'}).middleware([requi
  const result=await context.supabase.storage.from('hexa-banners').createSignedUrl(data.path,3600);
  if(result.error) throw new Error('Não foi possível abrir este banner.');
  return result.data.signedUrl;
+});
+
+export const getNyxPagHealth = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const allowed=await context.supabase.rpc('hexa_permission',{permission:'payments'});
+ if(allowed.error || !allowed.data) throw new Error('Sem permissão.');
+ const configured=Boolean(process.env.NYXPAG_API_KEY);
+ const webhookConfigured=Boolean(process.env.NYXPAG_WEBHOOK_SECRET);
+ if(!configured) return {configured:false,connected:false,webhookConfigured,checkedAt:new Date().toISOString(),message:'Configure NYXPAG_API_KEY nos secrets do servidor.'};
+ try{
+  const {pingNyxPag}=await import('./nyxpag.server');
+  await pingNyxPag();
+  return {configured:true,connected:true,webhookConfigured,checkedAt:new Date().toISOString(),message:'Chave aceita pela API NyxPag.'};
+ }catch{
+  return {configured:true,connected:false,webhookConfigured,checkedAt:new Date().toISOString(),message:'A API não aceitou a chave ou está indisponível. Confira as credenciais.'};
+ }
 });
