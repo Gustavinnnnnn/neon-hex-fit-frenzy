@@ -36,6 +36,13 @@
       "when": 1797935242852,
       "tag": "0004_hexa_real_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797978480000,
+      "tag": "0005_hexa_demo_accounts",
+      "breakpoints": true
     }
   ]
 }
