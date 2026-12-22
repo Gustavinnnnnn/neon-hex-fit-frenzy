@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   CELLS,
+  LAYOUTS,
   LINES,
+  layoutForStage,
+  stageForScore,
+  stageTarget,
   canPlace,
   fromPoint,
   generatePieces,
@@ -112,5 +116,37 @@ describe("geometria e regras HEXA NEON", () => {
             visited.add(key(c));
       expect(visited.size).toBe(p.cells.length);
     }
+  });
+  it.each(LAYOUTS.map((l) => [l.name, l] as const))(
+    "formato %s: toda célula pertence a uma linha contínua de 4 ou mais",
+    (_name, layout) => {
+      expect(layout.cells.length).toBeGreaterThanOrEqual(36);
+      expect(new Set(layout.cells.map(key)).size).toBe(layout.cells.length);
+      for (const line of layout.lines) expect(line.length).toBeGreaterThanOrEqual(4);
+      const covered = new Set(layout.lines.flat().map(key));
+      for (const c of layout.cells) expect(covered.has(key(c))).toBe(true);
+    },
+  );
+  it("usa o formato da fase para validar encaixe e eliminar linhas", () => {
+    const layout = LAYOUTS[0]!;
+    expect(canPlace({}, single, { q: 0, r: -4 }, layout)).toBe(false);
+    const line = layout.lines.find((l) => l.every((c) => c.r === 0))!;
+    expect(line).toHaveLength(8);
+    const board: Board = {};
+    line.slice(1).forEach((c) => {
+      board[key(c)] = "lime";
+    });
+    const r = place(board, single, line[0]!, 0, layout);
+    expect(r?.lines).toBe(1);
+    expect(r?.board).toEqual({});
+  });
+  it("muda de fase aos 500 e 1500 pontos e alterna os formatos", () => {
+    expect(stageTarget(1)).toBe(500);
+    expect(stageTarget(2)).toBe(1500);
+    expect(stageForScore(499)).toBe(1);
+    expect(stageForScore(500)).toBe(2);
+    expect(stageForScore(1500)).toBe(3);
+    expect(layoutForStage(1).name).not.toBe(layoutForStage(2).name);
+    expect(layoutForStage(LAYOUTS.length + 1)).toBe(layoutForStage(1));
   });
 });

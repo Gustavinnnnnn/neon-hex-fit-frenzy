@@ -1956,3 +1956,37 @@ button:active {
     margin-top: 8px;
   }
 }
+
+/* Board formats: each phase brings a new shape, each round a new angle. */
+.board-turn {
+  animation: board-turn 0.45s ease-out both;
+}
+@keyframes board-turn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.invalid-toast.stage-toast {
+  top: 42%;
+  bottom: auto;
+  padding: 12px 20px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: transparent;
+  animation: none;
+}
+.screen-game .score-subtitle {
+  font-size: 11px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-turn {
+    animation: none;
+  }
+}

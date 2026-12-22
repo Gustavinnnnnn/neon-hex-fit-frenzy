@@ -13,3 +13,7 @@
 ## Proporções de gameplay
 - [x] Ampliar células e peças, priorizando a largura e reduzindo espaços secundários.
 - [x] Verificar visual, toque e encaixe nas três orientações em telas pequenas.
+
+## Formatos do tabuleiro
+- [x] Trocar a colmeia por formatos variados (Mosaico, Estrela, Pirâmide, Diamante) que mudam a cada fase, com ângulo novo a cada rodada.
+- [x] Verificar visual e encaixe por toque (Mosaico e Estrela testados; Pirâmide e Diamante cobertos pelos testes de regras).

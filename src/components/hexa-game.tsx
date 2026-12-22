@@ -30,16 +30,19 @@ import {
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Brand, Gem, HexDefs, PieceArt } from "@/components/hexa-art";
 import {
-  CELLS,
   CENTER,
-  SIZE,
+  LAYOUTS,
   canPlace,
   fromPoint,
   generatePieces,
   hasMoves,
   key,
+  layoutBounds,
+  layoutForStage,
   place,
   position,
+  stageForScore,
+  stageTarget,
   targets,
   type Board,
   type Hex,
@@ -50,9 +53,9 @@ import beachScene from "@/assets/hexa-beach.asset.json";
 import sunsetScene from "@/assets/hexa-sunset.asset.json";
 import lagoonScene from "@/assets/hexa-lagoon.asset.json";
 const SCENES = [
-  { url: beachScene.url, name: "Praia tropical", angle: 0 },
-  { url: sunsetScene.url, name: "Pôr do sol", angle: 30 },
-  { url: lagoonScene.url, name: "Lagoa mágica", angle: -30 },
+  { url: beachScene.url, name: "Praia tropical" },
+  { url: sunsetScene.url, name: "Pôr do sol" },
+  { url: lagoonScene.url, name: "Lagoa mágica" },
 ];
 
 type Screen = "home" | "game" | "over";
@@ -68,27 +71,33 @@ type Drag = {
 };
 type Burst = { id: number; removed: Board; points: number; lines: number; multiplier: number };
 const format = (n: number) => n.toLocaleString("pt-BR");
+const HOME_LAYOUT = LAYOUTS[0]!;
+const HOME_ANGLE = HOME_LAYOUT.angles[0] ?? 0;
+const HOME_BOX = layoutBounds(HOME_LAYOUT.cells, HOME_ANGLE);
 const DEMO: Board = {
-  "-2,-1": "purple",
-  "-1,-1": "purple",
-  "-2,0": "purple",
-  "-1,0": "purple",
-  "0,-3": "cyan",
-  "1,-3": "cyan",
-  "0,-2": "cyan",
-  "2,-2": "blue",
-  "2,-1": "blue",
-  "1,0": "blue",
-  "2,0": "blue",
-  "-3,2": "pink",
-  "-2,2": "pink",
-  "-2,1": "pink",
+  "-2,-3": "pink",
+  "-1,-3": "pink",
+  "-3,-2": "pink",
+  "-3,-1": "pink",
+  "0,-3": "lime",
+  "1,-3": "lime",
+  "0,-2": "lime",
+  "3,-3": "cyan",
+  "4,-3": "cyan",
+  "3,-2": "cyan",
+  "2,-1": "orange",
+  "1,0": "orange",
+  "2,0": "orange",
   "0,1": "orange",
-  "1,1": "orange",
-  "0,2": "orange",
-  "1,2": "orange",
-  "-1,3": "lime",
-  "0,3": "lime",
+  "3,-1": "purple",
+  "3,0": "purple",
+  "2,1": "purple",
+  "-5,3": "yellow",
+  "-4,3": "yellow",
+  "-4,2": "yellow",
+  "1,3": "blue",
+  "2,3": "blue",
+  "2,2": "blue",
 };
 
 export default function HexaGame() {
@@ -123,6 +132,8 @@ export default function HexaGame() {
   const audioRef = useRef<AudioContext | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stage = stageForScore(score);
+  const layout = layoutForStage(stage);
   const later = (fn: () => void, delay: number) => {
     timers.current.push(setTimeout(fn, delay));
   };
@@ -230,7 +241,7 @@ export default function HexaGame() {
   }
   function commit(piece: Piece, index: number, at: Hex) {
     if (ended || paused || settings || help || screen !== "game") return;
-    const result = place(board, piece, at, streak);
+    const result = place(board, piece, at, streak, layout);
     if (!result) {
       setMessage("Esse espaço não está livre");
       later(() => setMessage(""), 1500);
@@ -238,8 +249,15 @@ export default function HexaGame() {
     }
     feedback(result.lines > 0);
     const nextScore = score + result.points;
-    setBoard(result.board);
+    const advanced = stageForScore(nextScore) > stage;
+    const nextLayout = advanced ? layoutForStage(stage + 1) : layout;
+    const nextBoard = advanced ? {} : result.board;
+    setBoard(nextBoard);
     setScore(nextScore);
+    if (advanced) {
+      setMessage(`Fase ${stage + 1} · ${nextLayout.name}`);
+      later(() => setMessage(""), 2200);
+    }
     setBest((b) => Math.max(b, nextScore));
     setStreak(result.streak);
     setPlaced(targets(piece, at).map(key));
@@ -247,7 +265,7 @@ export default function HexaGame() {
     if (burstTimer.current) clearTimeout(burstTimer.current);
     setBurst({
       id: Date.now(),
-      removed: result.removed,
+      removed: advanced ? { ...result.board, ...result.removed } : result.removed,
       points: result.points,
       lines: result.lines,
       multiplier: result.multiplier,
@@ -262,7 +280,7 @@ export default function HexaGame() {
     setPieces(nextPieces);
     setSelected(null);
     setHover(null);
-    if (!hasMoves(result.board, nextPieces)) {
+    if (!hasMoves(nextBoard, nextPieces, nextLayout)) {
       setEnded(true);
       later(() => setScreen("over"), 1000);
     }
@@ -317,13 +335,15 @@ export default function HexaGame() {
     setHover(null);
   }
   const active = selected !== null ? pieces[selected] : null;
-  const valid = Boolean(active && hover && canPlace(board, active, hover));
+  const valid = Boolean(active && hover && canPlace(board, active, hover, layout));
   const preview = new Set(active && hover ? targets(active, hover).map(key) : []);
   const newBest = score > initialBest && score > 0;
   const sceneIndex =
     ((dynamicScenes && screen !== "home" ? round - 1 : 0) + sceneOffset) % SCENES.length;
   const scene = SCENES[sceneIndex] ?? SCENES[0]!;
-  const angle = scene.angle;
+  const turn = (dynamicScenes ? round - 1 : 0) + sceneOffset;
+  const angle = layout.angles[turn % layout.angles.length] ?? 0;
+  const box = layoutBounds(layout.cells, angle);
   const matrix = svgRef.current?.getScreenCTM();
   const dragScale = matrix ? Math.hypot(matrix.a, matrix.b) : 0.7;
   return (
@@ -388,12 +408,12 @@ export default function HexaGame() {
             </div>
             <div className="home-board">
               <svg
-                viewBox="0 0 430 430"
-                aria-label="Ilustração de peças neon no tabuleiro hexagonal"
+                viewBox={`${HOME_BOX.x} ${HOME_BOX.y} ${HOME_BOX.width} ${HOME_BOX.height}`}
+                aria-label="Ilustração de peças neon no tabuleiro"
               >
                 <HexDefs id="home" />
-                <g transform={`rotate(${angle} 215 215)`}>
-                  {CELLS.map((c) => (
+                <g transform={`rotate(${HOME_ANGLE} 215 215)`}>
+                  {HOME_LAYOUT.cells.map((c) => (
                     <Gem
                       key={key(c)}
                       cell={c}
@@ -428,13 +448,14 @@ export default function HexaGame() {
                 {format(displayScore)}
               </div>
               <div className="score-subtitle record-active">
-                {newBest ? (
+                {newBest && (
                   <>
-                    <Crown size={14} /> Novo recorde!
+                    <Crown size={14} /> Recorde ·
                   </>
-                ) : (
-                  <span aria-hidden="true"> </span>
                 )}
+                <span data-testid="stage">
+                  Fase {stage} · meta {format(stageTarget(stage))}
+                </span>
               </div>
             </div>
             <div className="board-area">
@@ -442,17 +463,20 @@ export default function HexaGame() {
               <svg
                 ref={svgRef}
                 className="game-board"
-                viewBox="30 30 370 370"
-                aria-label="Tabuleiro hexagonal"
+                viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+                aria-label={`Tabuleiro ${layout.name}`}
                 data-testid="board"
+                data-layout={layout.name}
               >
                 <HexDefs id="board" />
                 <g
                   ref={boardGroupRef}
+                  key={`${layout.name}-${angle}`}
+                  className="board-turn"
                   data-testid="board-angle"
                   transform={`rotate(${angle} 215 215)`}
                 >
-                  {CELLS.map((c) => {
+                  {layout.cells.map((c) => {
                     const k = key(c),
                       color = board[k],
                       isPreview = preview.has(k);
@@ -531,7 +555,10 @@ export default function HexaGame() {
                 </div>
               )}
               {message && (
-                <div className="invalid-toast" role="status">
+                <div
+                  className={`invalid-toast ${message.startsWith("Fase") ? "stage-toast" : ""}`}
+                  role="status"
+                >
                   {message}
                 </div>
               )}
@@ -694,7 +721,7 @@ export default function HexaGame() {
           >
             <Sun size={20} />
             <span>
-              Cenários dinâmicos<small>Novos cenários e ângulos a cada rodada</small>
+              Cenários dinâmicos<small>Novo cenário e novo ângulo a cada rodada</small>
             </span>
             <i className={dynamicScenes ? "toggle on" : "toggle"} />
           </button>

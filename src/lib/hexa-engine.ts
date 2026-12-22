@@ -35,21 +35,111 @@ export function fromPoint(x: number, y: number): Hex {
 }
 export const targets = (piece: Piece, at: Hex) =>
   piece.cells.map((c) => ({ q: c.q + at.q, r: c.r + at.r }));
-export function canPlace(board: Board, piece: Piece, at: Hex): boolean {
-  return targets(piece, at).every((c) => CELL_KEYS.has(key(c)) && !board[key(c)]);
+export type Layout = {
+  name: string;
+  cells: Hex[];
+  keys: Set<string>;
+  lines: Hex[][];
+  angles: number[];
+};
+const MIN_LINE = 4;
+export function makeLayout(name: string, cells: Hex[], angles: number[]): Layout {
+  const lines: Hex[][] = [];
+  for (let axis = 0; axis < 3; axis++) {
+    const groups = new Map<number, Hex[]>();
+    for (const c of cells) {
+      const n = axis === 0 ? c.q : axis === 1 ? c.r : c.q + c.r;
+      groups.set(n, [...(groups.get(n) ?? []), c]);
+    }
+    for (const n of [...groups.keys()].sort((x, y) => x - y)) {
+      const along = (c: Hex) => (axis === 0 ? c.r : c.q);
+      const sorted = (groups.get(n) ?? []).sort((x, y) => along(x) - along(y));
+      let run: Hex[] = [];
+      for (const c of sorted) {
+        const last = run[run.length - 1];
+        if (last && along(c) - along(last) > 1) {
+          if (run.length >= MIN_LINE) lines.push(run);
+          run = [];
+        }
+        run.push(c);
+      }
+      if (run.length >= MIN_LINE) lines.push(run);
+    }
+  }
+  return { name, cells, keys: new Set(cells.map(key)), lines, angles };
 }
-export const LINES: Hex[][] = [];
-for (let axis = 0; axis < 3; axis++) {
-  for (let n = -RADIUS; n <= RADIUS; n++)
-    LINES.push(CELLS.filter((c) => (axis === 0 ? c.q : axis === 1 ? c.r : c.q + c.r) === n));
+export const HEX_LAYOUT = makeLayout("Colmeia", CELLS, [0]);
+export const LINES = HEX_LAYOUT.lines;
+const grid = (test: (q: number, r: number) => boolean) => {
+  const out: Hex[] = [];
+  for (let r = -6; r <= 6; r++) for (let q = -8; q <= 8; q++) if (test(q, r)) out.push({ q, r });
+  return out;
+};
+/** Board formats played in sequence, one per phase; angles vary per round. */
+export const LAYOUTS: Layout[] = [
+  makeLayout(
+    "Mosaico",
+    grid((q, r) => {
+      const col = q + 4 + Math.floor(r / 2);
+      return Math.abs(r) <= 3 && col >= 0 && col <= 7;
+    }),
+    [90, 0],
+  ),
+  makeLayout(
+    "Estrela",
+    grid((q, r) => {
+      const s = -q - r;
+      return (q <= 2 && r <= 2 && s <= 2) || (q >= -2 && r >= -2 && s >= -2);
+    }),
+    [30, 0, 90],
+  ),
+  makeLayout(
+    "Pirâmide",
+    grid((q, r) => q >= -3 && r >= -3 && q + r <= 2),
+    [180, 90, 0, -90],
+  ),
+  makeLayout(
+    "Diamante",
+    grid((q, r) => q >= -3 && q <= 2 && r >= -3 && r <= 2),
+    [-30, 90, 0],
+  ),
+];
+/** Score needed to finish a phase (1-based): 500, 1500, 3000, 5000... */
+export const stageTarget = (stage: number) => (500 * stage * (stage + 1)) / 2;
+export function stageForScore(score: number) {
+  let stage = 1;
+  while (score >= stageTarget(stage)) stage++;
+  return stage;
 }
-export function place(board: Board, piece: Piece, at: Hex, streak: number) {
-  if (!canPlace(board, piece, at)) return null;
+export const layoutForStage = (stage: number) =>
+  LAYOUTS[(stage - 1) % LAYOUTS.length] ?? HEX_LAYOUT;
+/** SVG viewBox that tightly frames a layout after rotating it around the centre. */
+export function layoutBounds(cells: Hex[], angle: number) {
+  const rad = (angle * Math.PI) / 180;
+  const pts = cells.map(position).map((p) => ({
+    x: CENTER + (p.x - CENTER) * Math.cos(rad) - (p.y - CENTER) * Math.sin(rad),
+    y: CENTER + (p.x - CENTER) * Math.sin(rad) + (p.y - CENTER) * Math.cos(rad),
+  }));
+  const pad = SIZE + 5;
+  const x = Math.min(...pts.map((p) => p.x)) - pad,
+    y = Math.min(...pts.map((p) => p.y)) - pad;
+  return {
+    x,
+    y,
+    width: Math.max(...pts.map((p) => p.x)) + pad - x,
+    height: Math.max(...pts.map((p) => p.y)) + pad - y,
+  };
+}
+export function canPlace(board: Board, piece: Piece, at: Hex, layout = HEX_LAYOUT): boolean {
+  return targets(piece, at).every((c) => layout.keys.has(key(c)) && !board[key(c)]);
+}
+export function place(board: Board, piece: Piece, at: Hex, streak: number, layout = HEX_LAYOUT) {
+  if (!canPlace(board, piece, at, layout)) return null;
   const next = { ...board };
   targets(piece, at).forEach((c) => {
     next[key(c)] = piece.color;
   });
-  const lines = LINES.filter((line) => line.every((c) => next[key(c)]));
+  const lines = layout.lines.filter((line) => line.every((c) => next[key(c)]));
   const cleared = [...new Set(lines.flat().map(key))];
   const removed = Object.fromEntries(cleared.map((k) => [k, next[k]])) as Board;
   cleared.forEach((k) => {
@@ -60,8 +150,8 @@ export function place(board: Board, piece: Piece, at: Hex, streak: number) {
   const points = piece.cells.length * 10 + (cleared.length * 20 + lines.length * 50) * multiplier;
   return { board: next, points, cleared, removed, lines: lines.length, streak: combo, multiplier };
 }
-export function hasMoves(board: Board, pieces: (Piece | null)[]) {
-  return pieces.some((p) => p !== null && CELLS.some((c) => canPlace(board, p, c)));
+export function hasMoves(board: Board, pieces: (Piece | null)[], layout = HEX_LAYOUT) {
+  return pieces.some((p) => p !== null && layout.cells.some((c) => canPlace(board, p, c, layout)));
 }
 const SHAPES: Hex[][] = [
   [{ q: 0, r: 0 }],
