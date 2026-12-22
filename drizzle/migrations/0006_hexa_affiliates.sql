@@ -125,7 +125,9 @@ begin
  if not exists(select 1 from public.affiliate_accounts where user_id=v_user and status='active') then raise exception 'Conta de afiliado não está ativa'; end if;
  if p_amount is null or p_amount<1000 or p_key_type not in ('cpf','cnpj','email','phone','random') or length(trim(coalesce(p_key,''))) not between 3 and 140 then raise exception 'Dados de saque inválidos'; end if;
  select coalesce(sum(greatest(commission_cents - (commission_cents*refunded_cents/nullif(deposit_amount_cents,0)),0)),0) into v_available from public.affiliate_commissions where affiliate_id=v_user and status='available';
- if v_available<p_amount then raise exception 'Saldo de comissão insuficiente'; end if;\n if v_available<>p_amount then raise exception 'Solicite o saldo total disponível em uma única solicitação'; end if;\n if exists(select 1 from public.affiliate_payout_requests where affiliate_id=v_user and status='requested') then raise exception 'Você já possui um pagamento em análise'; end if;
+ if v_available<p_amount then raise exception 'Saldo de comissão insuficiente'; end if;
+ if v_available<>p_amount then raise exception 'Solicite o saldo total disponível em uma única solicitação'; end if;
+ if exists(select 1 from public.affiliate_payout_requests where affiliate_id=v_user and status='requested') then raise exception 'Você já possui um pagamento em análise'; end if;
  update public.affiliate_commissions set status='requested' where affiliate_id=v_user and status='available';
  insert into public.affiliate_payout_requests(affiliate_id,amount_cents,pix_key,pix_key_type) values(v_user,p_amount,trim(p_key),p_key_type) returning id into v_id;
  return v_id;
@@ -139,7 +141,7 @@ declare v_row jsonb;
 begin
  if not public.hexa_permission('referrals') then raise exception 'Sem permissão'; end if;
  if p_action='list' then
-  select jsonb_build_object('rows',coalesce(jsonb_agg(row_to_json(t) order by t.created_at desc),'[]'::jsonb)) into v_row from (
+  select jsonb_build_object('rows',coalesce(jsonb_agg(row_to_json(t) order by t.created_at desc),'[]'::jsonb),'payouts',coalesce((select jsonb_agg(row_to_json(p) order by p.requested_at desc) from (select q.id,q.affiliate_id,q.amount_cents,q.pix_key,q.pix_key_type,q.status,q.requested_at,q.note,pr.display_name from public.affiliate_payout_requests q join public.profiles pr on pr.id=q.affiliate_id order by q.requested_at desc limit 100)p),'[]'::jsonb)) into v_row from (
    select a.user_id,a.code,a.status,a.commission_bps,a.created_at,a.approved_at,p.display_name,u.email,
     (select count(*) from public.affiliate_clicks c where c.affiliate_id=a.user_id) clicks,
     (select count(*) from public.referrals r where r.referrer_id=a.user_id) signups,
