@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedJogoRouteImport } from './routes/_authenticated/jogo'
 import { Route as AuthenticatedPlataformaRouteImport } from './routes/_authenticated/plataforma'
+import { Route as AuthenticatedAffiliateRouteImport } from './routes/_authenticated/affiliate'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
 import { Route as ApiPublicFinanceReconcileRouteImport } from './routes/api/public/finance-reconcile'
 import { Route as ApiPublicNyxpagWebhookRouteImport } from './routes/api/public/nyxpag-webhook'
@@ -54,6 +55,11 @@ const AuthenticatedPlataformaRoute = AuthenticatedPlataformaRouteImport.update({
   path: '/plataforma',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAffiliateRoute = AuthenticatedAffiliateRouteImport.update({
+  id: '/affiliate',
+  path: '/affiliate',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
+  '/affiliate': typeof AuthenticatedAffiliateRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
   '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
@@ -120,6 +127,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/jogo'
     | '/plataforma'
+    | '/affiliate'
     | '/admin'
     | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
@@ -211,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlataformaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/affiliate': {
+      id: '/_authenticated/affiliate'
+      path: '/affiliate'
+      fullPath: '/affiliate'
+      preLoaderRoute: typeof AuthenticatedAffiliateRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/_admin/admin': {
       id: '/_authenticated/_admin/admin'
       path: '/admin'
@@ -260,12 +275,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedJogoRoute: typeof AuthenticatedJogoRoute
   AuthenticatedPlataformaRoute: typeof AuthenticatedPlataformaRoute
+  AuthenticatedAffiliateRoute: typeof AuthenticatedAffiliateRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedJogoRoute: AuthenticatedJogoRoute,
   AuthenticatedPlataformaRoute: AuthenticatedPlataformaRoute,
+  AuthenticatedAffiliateRoute: AuthenticatedAffiliateRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
