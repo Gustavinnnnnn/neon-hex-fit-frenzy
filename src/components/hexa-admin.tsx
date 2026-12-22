@@ -2,7 +2,7 @@ import {useState,type FormEvent} from 'react';
 import {getRouteApi,Link} from '@tanstack/react-router';
 import {useServerFn} from '@tanstack/react-start';
 import {useMutation,useQueryClient,useSuspenseQuery} from '@tanstack/react-query';
-import {Activity,ArrowDownToLine,ArrowUpFromLine,ArrowRight,BarChart3,Coins,FileText,Headphones,ImagePlus,LayoutDashboard,RefreshCw,Search,Settings2,ShieldCheck,Users,UserRound,Wallet,X,Globe,Link2,CheckCircle2,AlertTriangle} from 'lucide-react';
+import {Activity,ArrowDownToLine,ArrowUpFromLine,ArrowRight,BarChart3,Coins,FileText,Headphones,ImagePlus,LayoutDashboard,RefreshCw,Search,Settings2,ShieldCheck,Users,UserRound,Wallet,X,Globe,Link2,CheckCircle2,AlertTriangle,Menu} from 'lucide-react';
 import {adminReportQuery} from '@/lib/admin.queries';
 import {adminAction,createTeamAccount,runSystemCheck} from '@/lib/admin.functions';
 import {canAccess,PERMISSIONS,type Permission,type ReportRow,type AdminReport} from '@/lib/admin-contract';
@@ -24,7 +24,7 @@ export default function AdminPanel(){
  const days=Math.min(365,Math.max(1,search.days??30)),page=Math.max(0,search.page??0);
  const qc=useQueryClient();const {data}=useSuspenseQuery(adminReportQuery(userId,section,days,search.search??'',page));
  const actionFn=useServerFn(adminAction),teamFn=useServerFn(createTeamAccount),checkFn=useServerFn(runSystemCheck);
- const [notice,setNotice]=useState(''),[selected,setSelected]=useState<ReportRow|null>(null),[teamOpen,setTeamOpen]=useState(false),[uploading,setUploading]=useState('');
+ const [notice,setNotice]=useState(''),[selected,setSelected]=useState<ReportRow|null>(null),[teamOpen,setTeamOpen]=useState(false),[uploading,setUploading]=useState(''),[mobileNavOpen,setMobileNavOpen]=useState(false);
  const refresh=()=>qc.invalidateQueries({queryKey:['admin-report',userId]});
  const bucket:ReportFilters['bucket']=search.bucket==='week'||search.bucket==='month'?search.bucket:'day';
  const filters:ReportFilters={days,bucket,status:search.status??'',search:search.search??'',page};
@@ -34,7 +34,7 @@ export default function AdminPanel(){
  const action=useMutation({mutationFn:actionFn,onSuccess:()=>{setNotice('Alteração salva.');setSelected(null);void refresh();void qc.invalidateQueries({queryKey:['platform']});void qc.invalidateQueries({queryKey:['admin-access']});},onError:(e)=>setNotice(e.message)});
  const team=useMutation({mutationFn:teamFn,onSuccess:()=>{setNotice('Acesso da equipe criado. Entregue a senha à pessoa por um canal privado.');setTeamOpen(false);void refresh();},onError:(e)=>setNotice(e.message)});
  const check=useMutation({mutationFn:checkFn,onSuccess:()=>{setNotice('Verificação concluída. Veja os resultados abaixo.');void refresh();},onError:(e)=>setNotice(e.message)});
- function move(id:Permission){setNotice('');setSelected(null);setListFilter('');void navigate({to:'/admin',search:{section:id,days,bucket,status:'',tab:'',search:'',page:0}});}
+ function move(id:Permission){setNotice('');setSelected(null);setListFilter('');setMobileNavOpen(false);void navigate({to:'/admin',search:{section:id,days,bucket,status:'',tab:'',search:'',page:0}});}
  const item=ITEMS.find(i=>i.id===section)!;
  async function uploadBanner(row:ReportRow,file:File){
   setUploading(text(row,'slot'));setNotice('');
@@ -48,8 +48,8 @@ export default function AdminPanel(){
   }catch(e){setNotice(e instanceof Error?e.message:'Não foi possível enviar.');}finally{setUploading('');}
  }
  return <main className="admin-universe" data-testid="admin-ready">
-  <aside className="admin-sidebar"><Link to="/plataforma" className="admin-brand"><Brand/></Link><span className="admin-sidebar-tag">CENTRAL DE CONTROLE</span><nav aria-label="Navegação administrativa">{ITEMS.filter(i=>canAccess(adminAccess,i.id)).map(i=><button key={i.id} className={section===i.id?'active':''} onClick={()=>move(i.id)}><i.icon size={19}/>{i.label}{i.id===section&&<span/>}</button>)}</nav><div className="admin-sidebar-bottom"><ShieldCheck size={22}/><div><strong>{adminAccess.role==='owner'?'Administrador principal':'Acesso da equipe'}</strong><small>Permissões verificadas</small></div></div><Link className="admin-back" to="/plataforma">Voltar à plataforma <ArrowRight size={16}/></Link></aside>
-  <div className="admin-workspace"><header className="admin-topbar"><div><span>HEXA NEON / ADMINISTRAÇÃO</span><strong>{item.label}</strong></div><div className="admin-topbar-actions"><span className="admin-mode"><span/> Pix · NyxPag</span><button aria-label="Atualizar dados" onClick={()=>void refresh()}><RefreshCw size={19}/></button><div className="admin-mini-avatar">HN</div></div></header>
+  {mobileNavOpen&&<button className="admin-nav-backdrop" aria-label="Fechar menu" onClick={()=>setMobileNavOpen(false)}/>}<aside className={`admin-sidebar${mobileNavOpen?" is-open":""}`}><Link to="/plataforma" className="admin-brand"><Brand/></Link><span className="admin-sidebar-tag">CENTRAL DE CONTROLE</span><nav aria-label="Navegação administrativa">{ITEMS.filter(i=>canAccess(adminAccess,i.id)).map(i=><button key={i.id} className={section===i.id?'active':''} onClick={()=>move(i.id)}><i.icon size={19}/>{i.label}{i.id===section&&<span/>}</button>)}</nav><div className="admin-sidebar-bottom"><ShieldCheck size={22}/><div><strong>{adminAccess.role==='owner'?'Administrador principal':'Acesso da equipe'}</strong><small>Permissões verificadas</small></div></div><Link className="admin-back" to="/plataforma">Voltar à plataforma <ArrowRight size={16}/></Link></aside>
+  <div className="admin-workspace"><header className="admin-topbar"><button className="admin-menu-toggle" aria-label="Abrir menu administrativo" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}><Menu size={21}/></button><div><span>HEXA NEON / ADMINISTRAÇÃO</span><strong>{item.label}</strong></div><div className="admin-topbar-actions"><span className="admin-mode"><span/> Pix · NyxPag</span><button aria-label="Atualizar dados" onClick={()=>void refresh()}><RefreshCw size={19}/></button><div className="admin-mini-avatar">HN</div></div></header>
   <div className="admin-content"><div className="admin-title"><div><span className="admin-eyebrow">{section==='dashboard'?'SEU NEGÓCIO, EM PERSPECTIVA':'GESTÃO DA PLATAFORMA'}</span><h1>{item.label}</h1><p>{section==='dashboard'?'Acompanhe sua operação com dados reais, em um só lugar.':'Controle e transparência em cada detalhe.'}</p></div></div>
   {notice&&<p className="admin-notice" role="status">{notice}</p>}
   {section==='dashboard'&&<RealDashboard userId={userId} filters={filters} tab={tab} onSearch={onSearch}/>}
