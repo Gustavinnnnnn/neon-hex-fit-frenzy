@@ -21,7 +21,7 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
     await requireDemoAdmin(context);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const [accounts, authUsers] = await Promise.all([
-      supabaseAdmin.from('hexa_demo_accounts').select('user_id,active,expires_at,created_at').order('created_at', { ascending: false }).limit(500),
+      (supabaseAdmin as any).from('hexa_demo_accounts').select('user_id,active,expires_at,created_at').order('created_at', { ascending: false }).limit(500),
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     ]);
     if (accounts.error) throw new Error('Não foi possível carregar as contas DEMO.');
@@ -51,7 +51,8 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
         credits: walletMap.get(a.user_id)?.credits ?? 0,
         sessions: history.length,
         best_score: history.reduce((n: number, s: any) => Math.max(n, s.score ?? 0), 0),
-        last_played_at: history[0]?.created_at ?? null,\n        history: history.slice(0, 20).map((s: any) => ({ score: s.score ?? 0, rounds: s.rounds ?? 0, created_at: s.created_at, status: s.status })),
+        last_played_at: history[0]?.created_at ?? null,
+        history: history.slice(0, 20).map((s: any) => ({ score: s.score ?? 0, rounds: s.rounds ?? 0, created_at: s.created_at, status: s.status })),
       };
     });
   });
