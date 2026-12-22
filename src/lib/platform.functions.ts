@@ -26,6 +26,7 @@ export const getPlatform = createServerFn({ method: "GET" })
     ]);
     if (profile.error || wallet.error)
       throw new Error("Não foi possível carregar sua conta. Tente novamente.");
+    if (demo.error || demoUsable.error) throw new Error("Não foi possível validar o tipo de conta.");
     const isDemo = Boolean(demo.data);
     if (isDemo && !demoUsable.data) throw new Error("Esta conta DEMO está suspensa ou expirou. Entre em contato com a administração.");
     const bannerImages = [];
