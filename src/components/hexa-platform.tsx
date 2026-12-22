@@ -118,7 +118,7 @@ export default function Platform() {
       />
       <div className="platform-shell">
         <header className="platform-header platform-home-header">
-          <div className="platform-site-brand">{data.settings?.site_name && data.settings.site_name!=="HEXA NEON" ? <strong>{data.settings.site_name}</strong> : <Brand />}</div>
+          <div className="platform-site-brand"><Brand /></div>
           <div className="wallet-pill platform-home-balance">
             <div>
               <small>SALDO</small>
