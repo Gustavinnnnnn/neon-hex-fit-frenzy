@@ -434,3 +434,123 @@
   max-height: none !important;
   object-fit: contain !important;
 }
+
+
+/* Home layout after removing promotional tiles: three clear, full-width zones. */
+.hexa-reference-home .platform-shell {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  gap: clamp(8px, 1.25dvh, 13px) !important;
+}
+.hexa-reference-home .platform-home-card {
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+.hexa-reference-home .platform-home-hero {
+  flex: 0 0 auto !important;
+  height: clamp(118px, 20dvh, 176px) !important;
+  max-height: 176px !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image img,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.hexa-reference-home .platform-home-bet {
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  padding-top: clamp(8px, 1.5dvh, 16px) !important;
+  padding-bottom: clamp(8px, 1.5dvh, 16px) !important;
+}
+.hexa-reference-home .platform-game-card .platform-home-cta {
+  flex: 0 0 auto !important;
+  width: calc(100% - 30px) !important;
+  min-height: clamp(58px, 8.5dvh, 74px) !important;
+  height: clamp(58px, 8.5dvh, 74px) !important;
+  margin: 0 15px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(9px, 2vw, 16px) !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+.hexa-reference-home .hexa-reference-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  height: clamp(72px, 10dvh, 86px) !important;
+  min-height: 72px !important;
+}
+.hexa-reference-home .hexa-reference-nav > button,
+.hexa-reference-home .hexa-reference-nav > a {
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 3px 0 !important;
+  color: #f1f4f8 !important;
+  text-decoration: none !important;
+  font-size: clamp(9px, 2.7vw, 12px) !important;
+  font-weight: 650 !important;
+}
+.hexa-reference-home .hexa-reference-nav > button svg,
+.hexa-reference-home .hexa-reference-nav > a svg {
+  width: clamp(23px, 6vw, 30px) !important;
+  height: clamp(23px, 6vw, 30px) !important;
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-play {
+  align-self: center !important;
+  justify-self: center !important;
+  width: clamp(54px, 14vw, 68px) !important;
+  height: clamp(54px, 14vw, 68px) !important;
+  border: 1px solid rgba(147,255,111,.95) !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg, #48f51c, #00c936 72%, #00a92e) !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px rgba(54,255,22,.38), inset 0 1px 2px rgba(255,255,255,.4), 0 3px 0 #087b20 !important;
+  transform: translateY(-7px) !important;
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-play svg {
+  width: 24px !important;
+  height: 24px !important;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.25));
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-play span {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+}
+@media (max-height: 740px) {
+  .hexa-reference-home .platform-shell {
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    gap: 6px !important;
+  }
+  .hexa-reference-home .platform-home-hero {
+    height: clamp(100px, 17dvh, 132px) !important;
+  }
+  .hexa-reference-home .platform-game-card .platform-home-cta {
+    min-height: 52px !important;
+    height: 52px !important;
+    margin-bottom: 8px !important;
+  }
+  .hexa-reference-home .hexa-reference-nav {
+    height: 66px !important;
+    min-height: 66px !important;
+  }
+  .hexa-reference-home .hexa-reference-nav .platform-nav-play {
+    width: 52px !important;
+    height: 52px !important;
+  }
+}
