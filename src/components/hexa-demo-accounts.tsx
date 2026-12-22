@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Activity, Ban, CheckCircle2, Clock3, KeyRound, Plus, ShieldAlert, Trash2, Wallet } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { createDemoAccount, getDemoAccounts, manageDemoAccount } from '@/lib/demo-account.functions';
 
 type DemoAccount = {
@@ -31,7 +30,7 @@ export default function DemoAccountsArea() {
 
   return <section className="admin-card admin-demo-accounts">
     <div className="admin-card-heading"><div><h2>Contas DEMO</h2><p>Crie logins de demonstração e controle créditos virtuais, validade e acesso.</p></div>
-      <button className="admin-primary" onClick={() => { setNotice(''); setCreateOpen(true); }}><Plus size={18}/> Criar conta DEMO</button>
+      <button type="button" className="admin-primary" aria-expanded={createOpen} onClick={() => { setNotice(''); setCreateOpen(v => !v); }}><Plus size={18}/> {createOpen ? 'Fechar cadastro' : 'Criar conta DEMO'}</button>
     </div>
     <div className="admin-demo-warning"><ShieldAlert size={18}/><span>Estas contas jogam normalmente, mas não podem depositar, sacar ou movimentar Pix. Os créditos são exclusivamente virtuais.</span></div>
     {notice && <p className="admin-notice" role="status">{notice}</p>}
@@ -55,16 +54,17 @@ export default function DemoAccountsArea() {
     {selected && <div className="admin-card admin-demo-history"><div className="admin-card-heading"><div><h2>Histórico de {selected.name}</h2><p>Últimas partidas registradas · último acesso ao jogo: {fmt(selected.last_played_at)}</p></div><button className="admin-text-button" onClick={() => setHistoryId(null)}>Fechar</button></div>
       {selected.history.length ? <div className="admin-table-wrap"><table><thead><tr><th>Data</th><th>Pontuação</th><th>Rodadas</th><th>Status</th></tr></thead><tbody>{selected.history.map((h,i)=><tr key={i}><td>{fmt(h.created_at)}</td><td>{count(h.score)}</td><td>{count(h.rounds)}</td><td>{h.status}</td></tr>)}</tbody></table></div> : <p>Esta conta ainda não possui partidas.</p>}
     </div>}
-    <Dialog open={createOpen} onOpenChange={setCreateOpen}><DialogContent className="admin-dialog"><DialogTitle>Criar conta DEMO</DialogTitle><DialogDescription>Será criado um login real do Supabase, identificado como demonstração e sem acesso financeiro.</DialogDescription>
+    {createOpen && <section className="admin-card admin-demo-create-panel" aria-label="Cadastro de conta DEMO">
+      <div className="admin-card-heading"><div><h2>Nova conta DEMO</h2><p>Será criado um login real do Supabase, identificado como demonstração e sem acesso financeiro.</p></div><button type="button" className="admin-text-button" onClick={() => setCreateOpen(false)}>Fechar</button></div>
       <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); const raw = String(f.get('expires_at') ?? ''); create.mutate({ data: { name: String(f.get('name')), email: String(f.get('email')), password: String(f.get('password')), credits: Number(f.get('credits')), expires_at: raw ? new Date(raw).toISOString() : null } }); }}>
         <label>Nome de identificação<input name="name" required minLength={2} maxLength={80} placeholder="Ex.: Demonstração Parceiro 01"/></label>
         <label>E-mail de login<input name="email" type="email" required autoComplete="off" placeholder="demo@seudominio.com"/></label>
         <label>Senha inicial<input name="password" type="password" required minLength={10} maxLength={100} autoComplete="new-password"/></label>
         <label>Créditos virtuais iniciais<input name="credits" type="number" min="0" max="10000000" defaultValue="1000" required/></label>
         <label><Clock3 size={15}/> Expiração (opcional)<input name="expires_at" type="datetime-local"/></label>
-        <button className="admin-primary" disabled={create.isPending}>{create.isPending ? 'Criando conta...' : 'Criar conta DEMO'}</button>
+        <button type="submit" className="admin-primary" disabled={create.isPending}>{create.isPending ? 'Criando conta...' : 'Criar conta DEMO'}</button>
         {create.isError && <p role="alert">{create.error.message}</p>}
       </form>
-    </DialogContent></Dialog>
+    </section>}
   </section>;
 }
