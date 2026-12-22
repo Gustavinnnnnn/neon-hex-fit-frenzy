@@ -213,7 +213,8 @@ begin
   end if;
   perform public.fin_move(v_d.user_id,-v_delta,0,'deposit_refund','deposit',v_d.id);
   update public.fin_deposits set refunded_cents=refunded_cents+v_delta,status=case when refunded_cents+v_delta>=amount_cents then 'refunded' else status end,updated_at=now() where id=v_d.id;
-  update public.affiliate_commissions set refunded_cents=least(deposit_amount_cents,refunded_cents+v_delta) where deposit_id=v_d.id and status='available';
+  update public.affiliate_commissions set refunded_cents=least(deposit_amount_cents,refunded_cents+v_delta) where deposit_id=v_d.id and status in ('available','requested');
+  update public.affiliate_payout_requests q set amount_cents=coalesce((select sum(greatest(c.commission_cents-(c.commission_cents*c.refunded_cents/nullif(c.deposit_amount_cents,0)),0)) from public.affiliate_commissions c where c.affiliate_id=q.affiliate_id and c.status='requested'),0) where q.status='requested' and q.affiliate_id=(select affiliate_id from public.affiliate_commissions where deposit_id=v_d.id);
   insert into public.fin_audit(user_id,action,ref,detail) values(v_d.user_id,'deposit_refunded',v_d.id::text,jsonb_build_object('refund_cents',v_delta,'source',p_source));
   return 'refunded';
  end if;
