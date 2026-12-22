@@ -40,3 +40,18 @@ export const getBannerPreview = createServerFn({method:'GET'}).middleware([requi
  if(result.error) throw new Error('Não foi possível abrir este banner.');
  return result.data.signedUrl;
 });
+
+export const getNyxPagHealth = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const allowed=await context.supabase.rpc('hexa_permission',{permission:'payments'});
+ if(allowed.error || !allowed.data) throw new Error('Sem permissão.');
+ const configured=Boolean(process.env.NYXPAG_API_KEY);
+ const webhookConfigured=Boolean(process.env.NYXPAG_WEBHOOK_SECRET);
+ if(!configured) return {configured:false,connected:false,webhookConfigured,checkedAt:new Date().toISOString(),message:'Configure NYXPAG_API_KEY nos secrets do servidor.'};
+ try{
+  const {pingNyxPag}=await import('./nyxpag.server');
+  await pingNyxPag();
+  return {configured:true,connected:true,webhookConfigured,checkedAt:new Date().toISOString(),message:'Chave aceita pela API NyxPag.'};
+ }catch{
+  return {configured:true,connected:false,webhookConfigured,checkedAt:new Date().toISOString(),message:'A API não aceitou a chave ou está indisponível. Confira as credenciais.'};
+ }
+});
