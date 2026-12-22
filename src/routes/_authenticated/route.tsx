@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import AccessError from "@/components/hexa-access-error";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
@@ -8,4 +9,5 @@ export const Route = createFileRoute("/_authenticated")({
     return { userId: data.user.id };
   },
   component: Outlet,
+  errorComponent: AccessError,
 });

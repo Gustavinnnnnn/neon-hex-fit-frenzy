@@ -1,12 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Json } from "@/integrations/supabase/types";
 
 export const trackAffiliateClick = createServerFn({ method: "POST" })
   .inputValidator(z.object({ code: z.string().trim().min(4).max(20) }))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result = await supabaseAdmin.rpc("hexa_register_affiliate_click", { p_code: data.code.toUpperCase() });
+    const client: SupabaseClient = supabaseAdmin;
+    const result = await client.rpc("hexa_register_affiliate_click", { p_code: data.code.toUpperCase() });
     if (result.error) throw new Error("Não foi possível registrar a visita.");
     return { ok: true };
   });
@@ -14,7 +17,8 @@ export const trackAffiliateClick = createServerFn({ method: "POST" })
 export const applyAffiliate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const result = await context.supabase.rpc("hexa_affiliate_apply");
+    const client: SupabaseClient = context.supabase;
+    const result = await client.rpc("hexa_affiliate_apply");
     if (result.error) throw new Error(result.error.message);
     return result.data as { status: string; code: string };
   });
@@ -22,9 +26,10 @@ export const applyAffiliate = createServerFn({ method: "POST" })
 export const getAffiliateDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const result = await context.supabase.rpc("hexa_affiliate_dashboard");
+    const client: SupabaseClient = context.supabase;
+    const result = await client.rpc("hexa_affiliate_dashboard");
     if (result.error) throw new Error("Não foi possível carregar seu painel de afiliado.");
-    return result.data as Record<string, unknown>;
+    return result.data as Json;
   });
 
 export const requestAffiliatePayout = createServerFn({ method: "POST" })
@@ -35,7 +40,8 @@ export const requestAffiliatePayout = createServerFn({ method: "POST" })
     pix_key: z.string().trim().min(3).max(140),
   }))
   .handler(async ({ context, data }) => {
-    const result = await context.supabase.rpc("hexa_affiliate_request_payout", {
+    const client: SupabaseClient = context.supabase;
+    const result = await client.rpc("hexa_affiliate_request_payout", {
       p_amount: data.amount_cents, p_key_type: data.pix_key_type, p_key: data.pix_key,
     });
     if (result.error) throw new Error(result.error.message);
@@ -51,12 +57,13 @@ export const adminAffiliateAction = createServerFn({ method: "POST" })
     note: z.string().max(300).optional(),
   }))
   .handler(async ({ context, data }) => {
-    const result = await context.supabase.rpc("hexa_admin_affiliates", {
+    const client: SupabaseClient = context.supabase;
+    const result = await client.rpc("hexa_admin_affiliates", {
       p_action: data.action,
       p_user: data.user_id ?? null,
       p_rate: data.rate_bps ?? null,
       p_note: data.note ?? "",
     });
     if (result.error) throw new Error(result.error.message);
-    return result.data as Record<string, unknown>;
+    return result.data as Json;
   });

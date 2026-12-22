@@ -33,8 +33,8 @@ import beach from "@/assets/hexa-beach.asset.json";
 import "./hexa-home-reference.css";
 import "./hexa-viewport-fit.css";
 const api = getRouteApi("/_authenticated/plataforma");
-export default function countCredits(value: number) { return Number(value ?? 0).toLocaleString("pt-BR"); }
-function Platform() {
+function countCredits(value: number) { return Number(value ?? 0).toLocaleString("pt-BR"); }
+export default function Platform() {
   const { userId } = api.useRouteContext();
   const { data } = useSuspenseQuery(platformQuery(userId));
   const qc = useQueryClient(),

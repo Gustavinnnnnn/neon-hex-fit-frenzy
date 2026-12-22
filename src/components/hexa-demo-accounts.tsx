@@ -18,7 +18,7 @@ export default function DemoAccountsArea() {
   const listFn = useServerFn(getDemoAccounts);
   const createFn = useServerFn(createDemoAccount);
   const actionFn = useServerFn(manageDemoAccount);
-  const query = useQuery({ queryKey: ['admin-demo-accounts'], queryFn: () => listFn() });
+  const query = useQuery({ queryKey: ['admin-demo-accounts'], queryFn: () => listFn(), retry: false });
   const [createOpen, setCreateOpen] = useState(false);
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -35,7 +35,7 @@ export default function DemoAccountsArea() {
     <div className="admin-demo-warning"><ShieldAlert size={18}/><span>Estas contas jogam normalmente, mas não podem depositar, sacar ou movimentar Pix. Os créditos são exclusivamente virtuais.</span></div>
     {notice && <p className="admin-notice" role="status">{notice}</p>}
     {query.isLoading && <p>Carregando contas DEMO...</p>}
-    {query.isError && <p role="alert">Não foi possível carregar as contas. {query.error.message}</p>}
+    {query.isError && <div role="alert"><p>{query.error.message}</p><button className="admin-text-button" disabled={query.isFetching} onClick={() => void query.refetch()}>Tentar carregar contas DEMO novamente</button></div>}
     <div className="admin-table-wrap"><table><thead><tr><th>Conta</th><th>Créditos virtuais</th><th>Partidas</th><th>Validade</th><th>Status</th><th>Gerenciar</th></tr></thead>
       <tbody>{accounts.map(a => <tr key={a.user_id}>
         <td><strong>{a.name}</strong><small className="admin-demo-email">{a.email}</small><small className="admin-demo-email">Criada: {fmt(a.created_at)}</small><small className="admin-demo-email">Último acesso: {fmt(a.last_access_at)}</small></td>
@@ -50,7 +50,7 @@ export default function DemoAccountsArea() {
           <button className="admin-text-button" disabled={action.isPending} onClick={() => action.mutate({ data: { action: 'toggle', user_id: a.user_id, active: !a.active } })}>{a.active ? <><Ban size={15}/> Suspender</> : <><CheckCircle2 size={15}/> Ativar</>}</button>
           <button className="admin-danger" disabled={action.isPending} onClick={() => { if (window.confirm(`Excluir definitivamente a conta DEMO ${a.email}?`)) action.mutate({ data: { action: 'delete', user_id: a.user_id } }); }}><Trash2 size={15}/> Excluir</button>
         </div></td>
-      </tr>)}</tbody></table>{!accounts.length && !query.isLoading && <div className="admin-empty"><Activity size={26}/><strong>Nenhuma conta DEMO criada</strong><span>Use “Criar conta DEMO” para gerar o primeiro acesso.</span></div>}</div>
+      </tr>)}</tbody></table>{!accounts.length && !query.isLoading && !query.isError && <div className="admin-empty"><Activity size={26}/><strong>Nenhuma conta DEMO criada</strong><span>Use “Criar conta DEMO” para gerar o primeiro acesso.</span></div>}</div>
     {selected && <div className="admin-card admin-demo-history"><div className="admin-card-heading"><div><h2>Histórico de {selected.name}</h2><p>Últimas partidas registradas · último acesso ao jogo: {fmt(selected.last_played_at)}</p></div><button className="admin-text-button" onClick={() => setHistoryId(null)}>Fechar</button></div>
       {selected.history.length ? <div className="admin-table-wrap"><table><thead><tr><th>Data</th><th>Pontuação</th><th>Rodadas</th><th>Status</th></tr></thead><tbody>{selected.history.map((h,i)=><tr key={i}><td>{fmt(h.created_at)}</td><td>{count(h.score)}</td><td>{count(h.rounds)}</td><td>{h.status}</td></tr>)}</tbody></table></div> : <p>Esta conta ainda não possui partidas.</p>}
     </div>}

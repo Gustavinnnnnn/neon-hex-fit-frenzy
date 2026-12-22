@@ -961,12 +961,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      hexa_register_affiliate_click: { Args: { p_code: string }; Returns: undefined }
-      hexa_claim_affiliate: { Args: { p_code: string }; Returns: undefined }
-      hexa_affiliate_apply: { Args: Record<PropertyKey, never>; Returns: Json }
-      hexa_affiliate_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
-      hexa_affiliate_request_payout: { Args: { p_amount: number; p_key: string; p_key_type: string }; Returns: string }
-      hexa_admin_affiliates: { Args: { p_action: string; p_user?: string | null; p_rate?: number | null; p_note?: string }; Returns: Json }
       hexa_admin_access: { Args: Record<PropertyKey, never>; Returns: Json }
       hexa_admin_action: {
         Args: { action_name: string; payload: Json }

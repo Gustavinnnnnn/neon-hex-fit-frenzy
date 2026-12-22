@@ -24,7 +24,11 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
       (supabaseAdmin as any).from('hexa_demo_accounts').select('user_id,active,expires_at,created_at').order('created_at', { ascending: false }).limit(500),
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     ]);
-    if (accounts.error) throw new Error('Não foi possível carregar as contas DEMO.');
+    if (accounts.error) {
+      if (['42P01', 'PGRST205'].includes(accounts.error.code))
+        throw new Error('A área de contas DEMO ainda não foi ativada. As demais áreas continuam disponíveis.');
+      throw new Error('Não foi possível carregar as contas DEMO. Tente novamente.');
+    }
     const ids = (accounts.data ?? []).map((a: any) => a.user_id);
     if (!ids.length) return [];
     const [profiles, wallets, sessions] = await Promise.all([

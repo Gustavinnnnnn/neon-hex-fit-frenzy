@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useServerFn } from "@tanstack/react-start";
 import { trackAffiliateClick } from "@/lib/affiliate.functions";
 import { lovable } from "@/integrations/lovable";
@@ -19,6 +20,7 @@ import { Brand, Gem, HexDefs } from "@/components/hexa-art";
 import { Button } from "@/components/ui/button";
 import beach from "@/assets/hexa-beach.asset.json";
 export default function AuthScreen() {
+  const affiliateClient: SupabaseClient = supabase;
   const navigate = useNavigate();
   const trackClick = useServerFn(trackAffiliateClick);
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
@@ -36,7 +38,7 @@ export default function AuthScreen() {
     void supabase.auth.getSession().then(async ({ data }) => {
       if (data.session) {
         const code=sessionStorage.getItem("hexa-affiliate-code");
-        if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
+        if(code){await affiliateClient.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
         void navigate({ to: "/plataforma", replace: true });
       }
     });
@@ -68,7 +70,7 @@ export default function AuthScreen() {
           },
         });
         if (error) throw error;
-        if (data.session) { const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");} await navigate({ to: "/plataforma" }); }
+        if (data.session) { const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await affiliateClient.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");} await navigate({ to: "/plataforma" }); }
         else setNotice("Cadastro criado. Entre na sua conta para começar a jogar.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -76,7 +78,7 @@ export default function AuthScreen() {
           setError("Não foi possível entrar. Confira o e-mail e a senha informados.");
           return;
         }
-        const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
+        const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await affiliateClient.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
         await navigate({ to: "/plataforma" });
       }
     } catch {
