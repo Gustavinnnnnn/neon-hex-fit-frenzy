@@ -17,7 +17,7 @@ language sql stable security definer set search_path=public as $$
   select exists(select 1 from public.hexa_demo_accounts where user_id=p_user)
 $$;
 revoke all on function public.hexa_is_demo(uuid) from public, anon;
-grant execute on function public.hexa_is_demo(uuid) to authenticated, service_role;
+grant execute on function public.hexa_is_demo(uuid) to service_role;
 
 create function public.hexa_demo_account_usable(p_user uuid) returns boolean
 language sql stable security definer set search_path=public as $$
@@ -27,7 +27,7 @@ language sql stable security definer set search_path=public as $$
   )
 $$;
 revoke all on function public.hexa_demo_account_usable(uuid) from public, anon;
-grant execute on function public.hexa_demo_account_usable(uuid) to authenticated, service_role;
+grant execute on function public.hexa_demo_account_usable(uuid) to service_role;
 
 -- The wallet RPC remains virtual, but suspended/expired demo users cannot mutate it.
 create or replace function public.hexa_demo_transfer(amount integer,direction text,request_id uuid)
