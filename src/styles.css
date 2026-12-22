@@ -3354,3 +3354,83 @@ button:active {
 @media (prefers-reduced-motion: reduce) {
   .game-board, .piece-slot, .board-turn, .drag-piece { animation: none !important; transition: none !important; }
 }
+
+
+/* Admin workspace refresh: compact data surfaces and mobile drawer navigation. */
+.admin-menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--admin-line);
+  border-radius: 13px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+.admin-metric,
+.admin-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--admin-surface-raised) 68%, var(--admin-surface)), var(--admin-surface));
+  border-color: color-mix(in srgb, var(--admin-line) 82%, transparent);
+  box-shadow: 0 12px 32px #00000018;
+}
+.admin-metric { border-radius: 18px; padding: 22px; }
+.admin-metric > strong { font-size: clamp(25px, 2.2vw, 34px); letter-spacing: -.045em; }
+.admin-card { border-radius: 19px; padding: clamp(16px, 2vw, 24px); }
+.admin-chart-grid { gap: 18px; }
+.admin-chart { min-height: 210px; }
+.admin-chart svg { min-height: 190px; }
+.admin-card-heading h2 { font-size: 18px; letter-spacing: -.025em; }
+.admin-tabs { border-bottom-color: var(--admin-line); }
+.admin-tabs button { padding: 12px 16px; }
+.admin-table-wrap { border: 1px solid var(--admin-line); border-radius: 13px; }
+.admin-table-wrap table { border-collapse: separate; border-spacing: 0; }
+.admin-table-wrap th { background: color-mix(in srgb, var(--admin-surface-raised) 80%, transparent); }
+.admin-notice { border-radius: 13px; }
+
+@media (max-width: 900px) {
+  .admin-universe { display: block; }
+  .admin-menu-toggle { display: inline-flex; }
+  .admin-sidebar {
+    position: fixed;
+    z-index: 120;
+    inset: 0 auto 0 0;
+    width: min(300px, 84vw);
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 20px 0 60px #0008;
+  }
+  .admin-sidebar.is-open { transform: translateX(0); }
+  .admin-nav-backdrop {
+    position: fixed;
+    z-index: 110;
+    inset: 0;
+    border: 0;
+    background: #02060dcc;
+    backdrop-filter: blur(4px);
+  }
+  .admin-topbar { height: 72px; padding: 0 18px; justify-content: flex-start; }
+  .admin-topbar > div:first-of-type { flex: 1; min-width: 0; }
+  .admin-topbar-actions { gap: 12px; }
+  .admin-content { padding: 22px 18px 30px; gap: 18px; }
+  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-chart-grid, .admin-summary-grid, .admin-payment-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .admin-topbar { padding: 0 12px; gap: 10px; }
+  .admin-topbar-actions { gap: 9px; }
+  .admin-mode { display: none; }
+  .admin-content { padding: 18px 12px 26px; }
+  .admin-title h1 { font-size: 28px; }
+  .admin-metrics { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .admin-metric { padding: 14px; border-radius: 15px; }
+  .admin-metric > strong { font-size: 23px; margin: 12px 0 5px; }
+  .admin-metric > small, .admin-metric > div span { font-size: 10px; }
+  .admin-card { padding: 15px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar { transition: none; }
+}
