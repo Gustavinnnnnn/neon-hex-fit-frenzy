@@ -11,9 +11,10 @@ import {Dialog,DialogContent,DialogTitle,DialogDescription} from './ui/dialog';
 import {Brand} from './hexa-art';
 import {RealDashboard,FinanceArea,PaymentsArea,UsersArea,ReferralsArea,FinanceAudit,LimitsCard,type AdminSearchPatch} from './hexa-admin-finance';
 import {formatBRL} from '@/lib/money';
+import DemoAccountsArea from './hexa-demo-accounts';
 import type {ReportFilters} from '@/lib/finance.queries';
 const api=getRouteApi('/_authenticated/_admin/admin');
-const ITEMS:{id:Permission;label:string;icon:typeof Users;tab?:string}[]=[{id:'dashboard',label:'Visão geral',icon:LayoutDashboard},{id:'finance',label:'Extrato e financeiro',icon:Wallet},{id:'finance',tab:'withdrawals',label:'Aprovar saques',icon:ArrowUpFromLine},{id:'users',label:'Usuários',icon:Users},{id:'referrals',label:'Indicações',icon:Link2},{id:'team',label:'Equipe e permissões',icon:UserRound},{id:'support',label:'Suporte',icon:Headphones},{id:'reports',label:'Relatórios e sistemas',icon:Activity},{id:'security',label:'Segurança e antifraude',icon:ShieldCheck},{id:'payments',label:'Adquirentes e webhooks',icon:Globe},{id:'banners',label:'Banners',icon:ImagePlus},{id:'settings',label:'Configurações',icon:Settings2}];
+const ITEMS:{id:Permission;label:string;icon:typeof Users;tab?:string}[]=[{id:'dashboard',label:'Visão geral',icon:LayoutDashboard},{id:'finance',label:'Extrato e financeiro',icon:Wallet},{id:'finance',tab:'withdrawals',label:'Aprovar saques',icon:ArrowUpFromLine},{id:'users',label:'Usuários',icon:Users},{id:'users',tab:'demo',label:'Contas DEMO',icon:ShieldCheck},{id:'referrals',label:'Indicações',icon:Link2},{id:'team',label:'Equipe e permissões',icon:UserRound},{id:'support',label:'Suporte',icon:Headphones},{id:'reports',label:'Relatórios e sistemas',icon:Activity},{id:'security',label:'Segurança e antifraude',icon:ShieldCheck},{id:'payments',label:'Adquirentes e webhooks',icon:Globe},{id:'banners',label:'Banners',icon:ImagePlus},{id:'settings',label:'Configurações',icon:Settings2}];
 const number=(v:unknown)=>Number(v??0).toLocaleString('pt-BR');
 const date=(v:unknown)=>v?new Date(String(v)).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
 const text=(row:ReportRow,key:string)=>String(row[key]??'—');
@@ -35,7 +36,7 @@ export default function AdminPanel(){
  const team=useMutation({mutationFn:teamFn,onSuccess:()=>{setNotice('Acesso da equipe criado. Entregue a senha à pessoa por um canal privado.');setTeamOpen(false);void refresh();},onError:(e)=>setNotice(e.message)});
  const check=useMutation({mutationFn:checkFn,onSuccess:()=>{setNotice('Verificação concluída. Veja os resultados abaixo.');void refresh();},onError:(e)=>setNotice(e.message)});
  function move(id:Permission,tab=''){setNotice('');setSelected(null);setListFilter('');setMobileNavOpen(false);void navigate({to:'/admin',search:{section:id,days,bucket,status:'',tab,search:'',page:0}});}
- const item=section==='finance'&&search.tab==='withdrawals'?ITEMS.find(i=>i.tab==='withdrawals')!:ITEMS.find(i=>i.id===section&&!i.tab)!;
+ const item=ITEMS.find(i=>i.id===section&&(i.tab??'')===(search.tab??''))??ITEMS.find(i=>i.id===section&&!i.tab)!;
  async function uploadBanner(row:ReportRow,file:File){
   setUploading(text(row,'slot'));setNotice('');
   try{
@@ -63,7 +64,7 @@ export default function AdminPanel(){
     <Pagination page={page} total={data.total_transactions??0} onChange={p=>void navigate({to:'/admin',search:{...search,page:p}})}/>
    </section><p className="admin-data-note">Créditos de demonstração são separados do dinheiro real e não entram em nenhum número em reais. Pontuação e rodadas são informações do jogo, não resultados financeiros.</p>
   </div></details>}
-  {section==='users'&&<UsersArea userId={userId} filters={filters} tab={tab} onSearch={onSearch} onSelect={setSelected}/>}
+  {section==='users'&&tab!=='demo'&&<UsersArea userId={userId} filters={filters} tab={tab} onSearch={onSearch} onSelect={setSelected}/>}{section==='users'&&tab==='demo'&&<DemoAccountsArea/>}
   {section==='referrals'&&<ReferralsArea userId={userId} filters={filters} tab={tab} onSearch={onSearch}/>}
   {section==='team'&&<section className="admin-card"><CardHeading title="Sua equipe" subtitle="Cada pessoa vê somente as áreas autorizadas"/>{adminAccess.role==='owner'&&<button className="admin-primary" onClick={()=>setTeamOpen(true)}><Users size={18}/>Criar acesso da equipe</button>}<DataTable columns={['Nome','E-mail','Função','Permissões','Ação']} rows={data.rows??[]} render={r=><><td>{text(r,'name')}</td><td>{text(r,'email')}</td><td>{text(r,'role')}</td><td>{r['role']==='owner'?'Todas':Array.isArray(r['permissions'])?r['permissions'].map(p=>ITEMS.find(i=>i.id===p)?.label??p).join(', '):'Nenhuma'}</td><td>{adminAccess.role==='owner'&&r['role']!=='owner'?<button className="admin-text-button" onClick={()=>setSelected(r)}>Permissões</button>:<ShieldCheck size={18}/>}</td></>}/></section>}
   {section==='support'&&<section className="admin-card"><CardHeading title="Central de atendimento" subtitle="Chamados enviados pelos jogadores e respostas da equipe"/><ListFilter value={listFilter} onChange={setListFilter} options={[['','Todos'],['open','Abertos'],['answered','Respondidos'],['closed','Fechados']]}/><DataTable columns={['Usuário','Assunto','Status','Data','Atendimento']} rows={(data.rows??[]).filter(r=>!listFilter||r['status']===listFilter)} render={r=><><td>{text(r,'display_name')}</td><td>{text(r,'subject')}</td><td><span className="admin-badge purple">{r['status']==='open'?'Aberto':r['status']==='answered'?'Respondido':'Fechado'}</span></td><td>{date(r['created_at'])}</td><td><button className="admin-text-button" onClick={()=>setSelected(r)}>Abrir chamado</button></td></>}/><Pagination page={page} total={data.total??0} onChange={p=>void navigate({to:'/admin',search:{...search,page:p}})}/></section>}

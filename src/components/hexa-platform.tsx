@@ -33,7 +33,8 @@ import beach from "@/assets/hexa-beach.asset.json";
 import "./hexa-home-reference.css";
 import "./hexa-viewport-fit.css";
 const api = getRouteApi("/_authenticated/plataforma");
-export default function Platform() {
+export default function countCredits(value: number) { return Number(value ?? 0).toLocaleString("pt-BR"); }
+function Platform() {
   const { userId } = api.useRouteContext();
   const { data } = useSuspenseQuery(platformQuery(userId));
   const qc = useQueryClient(),
@@ -55,7 +56,7 @@ export default function Platform() {
 
   // Warm wallet data and panel artwork while the home screen is idle.
   useEffect(() => {
-    void qc.prefetchQuery(financeQuery(userId));
+    if (!data.is_demo) void qc.prefetchQuery(financeQuery(userId));
     for (const item of data.banners ?? []) {
       if (!item.url) continue;
       const image = new Image();
@@ -129,13 +130,8 @@ export default function Platform() {
       <div className="platform-shell">
         <header className="platform-header platform-home-header hexa-reference-header">
           <div className="platform-site-brand"><img className="hexa-logo-image" src="/hexa-logo.svg" alt="HEXA WIN" /></div>
-          <div className="wallet-pill platform-home-balance hexa-reference-balance">
-            <div>
-              <small>SALDO</small>
-              <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
-            </div>
-            <Wallet aria-hidden="true" />
-          </div>
+          {data.is_demo ? <div className="wallet-pill platform-home-balance hexa-reference-balance"><div><small>CRÉDITOS DEMO</small><strong data-testid="wallet-balance">{countCredits(data.credits)}</strong></div><Wallet aria-hidden="true" /></div> : <div className="wallet-pill platform-home-balance hexa-reference-balance"><div><small>SALDO</small><strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong></div><Wallet aria-hidden="true" /></div>}
+          {data.is_demo && <span className="hexa-demo-badge">MODO DEMONSTRAÇÃO</span>}
           <span className="hexa-notification" aria-label="Notificações">
             <Bell aria-hidden="true" />
             <i />
@@ -157,7 +153,7 @@ export default function Platform() {
               <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
-          {data.balance_cents < Math.round(n * 100) ? (
+          {(data.is_demo ? data.credits < Math.round(n * 100) : data.balance_cents < Math.round(n * 100)) ? (
             <button className="play-button platform-home-cta" disabled aria-label="Saldo insuficiente">
               <Wallet aria-hidden="true" /> SALDO INSUFICIENTE
             </button>
@@ -172,8 +168,8 @@ export default function Platform() {
           )}
         </section>
         <nav className="platform-nav platform-home-nav hexa-reference-nav" aria-label="Navegação da plataforma">
-          <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
-          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button>
+          {!data.is_demo && <><button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
+          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button></>}
           <Link className="platform-nav-play" to="/jogo" search={{ mode: "tutorial" }} aria-label="Jogar"><Play fill="currentColor" aria-hidden="true"/><span>Jogar</span></Link>
           <button onClick={() => open("invite")}><Users/><span>Indique</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
@@ -239,7 +235,7 @@ export default function Platform() {
           {panel === "profile" && (
             <>
               <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> {data.email || "Conta pessoal"}</span></div>
-              <div className="profile-details profile-stats"><div><span>Saldo</span><strong>{formatBRL(data.balance_cents)}</strong></div><div><span>Em saque</span><strong>{formatBRL(data.reserved_cents)}</strong></div><div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div></div>
+              <div className="profile-details profile-stats">{data.is_demo ? <div><span>Créditos virtuais</span><strong>{countCredits(data.credits)}</strong></div> : <><div><span>Saldo</span><strong>{formatBRL(data.balance_cents)}</strong></div><div><span>Em saque</span><strong>{formatBRL(data.reserved_cents)}</strong></div></>}<div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div></div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
