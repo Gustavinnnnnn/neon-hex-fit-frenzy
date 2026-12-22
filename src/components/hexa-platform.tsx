@@ -6,6 +6,7 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   ArrowRight,
+  Bell,
   Coins,
   Copy,
   Hand,
@@ -19,6 +20,10 @@ import {
   Waves,
   X,
   Headphones,
+  Wallet,
+  Zap,
+  Gem,
+  Megaphone,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
@@ -32,6 +37,7 @@ import { PixDeposit, PixWithdraw } from "./hexa-wallet";
 import { formatBRL } from "@/lib/money";
 import { claimReferral } from "@/lib/platform.functions";
 import beach from "@/assets/hexa-beach.asset.json";
+import "./hexa-home-reference.css";
 const api = getRouteApi("/_authenticated/plataforma");
 const layout = LAYOUTS[0]!;
 const bounds = layoutBounds(layout.cells, 90);
@@ -104,7 +110,7 @@ export default function Platform() {
   };
   return (
     <main
-      className="platform-universe platform-fixed"
+      className="platform-universe platform-fixed hexa-reference-home"
       style={{ "--platform-scene": `url(${beach.url})` } as React.CSSProperties}
       data-testid="platform-ready"
     >
@@ -117,22 +123,26 @@ export default function Platform() {
         fetchPriority="high"
       />
       <div className="platform-shell">
-        <header className="platform-header platform-home-header">
+        <header className="platform-header platform-home-header hexa-reference-header">
           <div className="platform-site-brand"><Brand /></div>
-          <div className="wallet-pill platform-home-balance">
+          <div className="wallet-pill platform-home-balance hexa-reference-balance">
             <div>
               <small>SALDO</small>
               <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
             </div>
+            <Wallet aria-hidden="true" />
           </div>
-          <button className="platform-home-avatar" aria-label="Abrir perfil" onClick={() => open("profile")}>{data.profile.display_name.trim().slice(0,1).toUpperCase()}</button>
+          <span className="hexa-notification" aria-label="Notificações">
+            <Bell aria-hidden="true" />
+            <i />
+          </span>
         </header>
         <section className="platform-game-card platform-home-card">
           <div className="platform-home-hero">
             <PlatformBanner slot="play" {...(banner("play") ? {banner:banner("play")!}: {})}/>
           </div>
           <div className="platform-bet platform-home-bet">
-            <label htmlFor="real-bet">VALOR DE ENTRADA</label>
+            <label htmlFor="real-bet"><Zap aria-hidden="true" /> VALOR DE ENTRADA</label>
             <div className="bet-shortcuts platform-home-amounts">
               {[5, 10, 20, 30, 50, 100].map((v) => (
                 <button type="button" key={v} disabled className={n === v ? "active" : ""}>R$ {v}</button>
@@ -143,18 +153,32 @@ export default function Platform() {
               <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
-          <div className="platform-home-reward">
-            <span>Saldo disponível</span>
-            <strong>{formatBRL(data.balance_cents)}</strong>
-            <small>Saldo real disponível na sua carteira Pix.</small>
-          </div>
           <button className="play-button platform-home-cta" disabled aria-label="Jogar">JOGAR AGORA</button>
         </section>
-        <nav className="platform-nav platform-home-nav" aria-label="Navegação da plataforma">
-          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><ArrowUpFromLine/><span>Sacar</span></button>
+        <section className="hexa-promo-grid" aria-label="Destaques">
+          <Link className="hexa-promo-card hexa-promo-bonus" to="/jogo" search={{ mode: "tutorial" }}>
+            <span className="hexa-promo-art"><Gem aria-hidden="true" /></span>
+            <span className="hexa-promo-copy">
+              <strong>BÔNUS<br />EXCLUSIVO</strong>
+              <i />
+              <small>Descubra novos desafios!</small>
+            </span>
+            <span className="hexa-promo-arrow"><ArrowRight aria-hidden="true" /></span>
+          </Link>
+          <button className="hexa-promo-card hexa-promo-invite" onClick={() => open("invite")}>
+            <span className="hexa-promo-art"><Megaphone aria-hidden="true" /></span>
+            <span className="hexa-promo-copy">
+              <strong>INDIQUE<br />AMIGOS</strong>
+              <i />
+              <small>Compartilhe e convide!</small>
+            </span>
+            <span className="hexa-promo-arrow"><ArrowRight aria-hidden="true" /></span>
+          </button>
+        </section>
+        <nav className="platform-nav platform-home-nav hexa-reference-nav" aria-label="Navegação da plataforma">
           <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
-          <button className="platform-home-nav-main" aria-label="Jogar" disabled><span className="platform-home-nav-icon"><Play fill="currentColor"/></span><span>Jogar</span></button>
-          <button onClick={() => open("invite")}><Users/><span>Indicar</span></button>
+          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button>
+          <button onClick={() => open("invite")}><Users/><span>Indique</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
       </div>
