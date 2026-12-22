@@ -86,6 +86,7 @@ language plpgsql security definer set search_path=public as $$
 declare v_user uuid:=auth.uid(); v_code text;
 begin
  if v_user is null then raise exception 'Entre na conta'; end if;
+ if public.hexa_is_demo(v_user) or exists(select 1 from public.account_blocks where user_id=v_user) then raise exception 'Esta conta não pode participar do programa de afiliados'; end if;
  if exists(select 1 from public.affiliate_accounts where user_id=v_user) then raise exception 'Você já enviou uma solicitação.'; end if;
  v_code:=upper(substr(encode(gen_random_bytes(8),'hex'),1,10));
  insert into public.affiliate_accounts(user_id,code,status) values(v_user,v_code,'pending');
@@ -153,6 +154,7 @@ begin
   ) t;
   return v_row;
  elsif p_action='approve' then
+  if public.hexa_is_demo(p_user) or exists(select 1 from public.account_blocks where user_id=p_user) then raise exception 'Esta conta não pode ser aprovada como afiliada'; end if;
   update public.affiliate_accounts set status='active',approved_at=now(),approved_by=auth.uid(),updated_at=now() where user_id=p_user;
  elsif p_action='reject' then
   update public.affiliate_accounts set status='rejected',updated_at=now() where user_id=p_user;
