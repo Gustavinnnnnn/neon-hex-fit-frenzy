@@ -9,7 +9,7 @@ import { createDemoAccount, getDemoAccounts, manageDemoAccount } from '@/lib/dem
 type DemoAccount = {
   user_id: string; name: string; email: string; active: boolean; expires_at: string | null;
   created_at: string; credits: number; sessions: number; best_score: number;
-  last_played_at: string | null; history: { score: number; rounds: number; created_at: string; status: string }[];
+  last_played_at: string | null; last_access_at: string | null; history: { score: number; rounds: number; created_at: string; status: string }[];
 };
 const fmt = (v: string | null) => v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Sem registro';
 const count = (v: number) => Number(v ?? 0).toLocaleString('pt-BR');
@@ -39,13 +39,14 @@ export default function DemoAccountsArea() {
     {query.isError && <p role="alert">Não foi possível carregar as contas. {query.error.message}</p>}
     <div className="admin-table-wrap"><table><thead><tr><th>Conta</th><th>Créditos virtuais</th><th>Partidas</th><th>Validade</th><th>Status</th><th>Gerenciar</th></tr></thead>
       <tbody>{accounts.map(a => <tr key={a.user_id}>
-        <td><strong>{a.name}</strong><small className="admin-demo-email">{a.email}</small><small className="admin-demo-email">Criada: {fmt(a.created_at)}</small></td>
+        <td><strong>{a.name}</strong><small className="admin-demo-email">{a.email}</small><small className="admin-demo-email">Criada: {fmt(a.created_at)}</small><small className="admin-demo-email">Último acesso: {fmt(a.last_access_at)}</small></td>
         <td><strong>{count(a.credits)}</strong> cr.</td><td>{count(a.sessions)}<small className="admin-demo-email">Recorde: {count(a.best_score)}</small></td>
         <td>{a.expires_at ? fmt(a.expires_at) : 'Sem expiração'}</td>
         <td><span className={`admin-badge ${a.active && (!a.expires_at || new Date(a.expires_at) > new Date()) ? 'lime' : 'pink'}`}>{a.active && (!a.expires_at || new Date(a.expires_at) > new Date()) ? 'Ativa' : 'Suspensa / expirada'}</span></td>
         <td><div className="admin-demo-actions">
           <button className="admin-text-button" onClick={() => setHistoryId(historyId === a.user_id ? null : a.user_id)}><Activity size={15}/> Histórico</button>
           <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); action.mutate({ data: { action: 'credits', user_id: a.user_id, credits: Number(f.get('credits')) } }); }}><input aria-label={`Créditos de ${a.name}`} name="credits" type="number" min="0" max="10000000" defaultValue={a.credits}/><button className="admin-text-button" disabled={action.isPending}><Wallet size={15}/> Salvar</button></form>
+          <button className="admin-text-button" disabled={action.isPending} onClick={() => { const name = window.prompt("Novo nome da conta:", a.name); if (name) action.mutate({ data: { action: "name", user_id: a.user_id, name } }); }}>Editar nome</button>
           <button className="admin-text-button" disabled={action.isPending} onClick={() => { const password = window.prompt('Defina a nova senha (mínimo 10 caracteres):'); if (password) action.mutate({ data: { action: 'password', user_id: a.user_id, password } }); }}><KeyRound size={15}/> Senha</button>
           <button className="admin-text-button" disabled={action.isPending} onClick={() => action.mutate({ data: { action: 'toggle', user_id: a.user_id, active: !a.active } })}>{a.active ? <><Ban size={15}/> Suspender</> : <><CheckCircle2 size={15}/> Ativar</>}</button>
           <button className="admin-danger" disabled={action.isPending} onClick={() => { if (window.confirm(`Excluir definitivamente a conta DEMO ${a.email}?`)) action.mutate({ data: { action: 'delete', user_id: a.user_id } }); }}><Trash2 size={15}/> Excluir</button>
