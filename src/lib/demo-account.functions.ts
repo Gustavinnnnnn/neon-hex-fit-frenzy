@@ -51,7 +51,7 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
         credits: walletMap.get(a.user_id)?.credits ?? 0,
         sessions: history.length,
         best_score: history.reduce((n: number, s: any) => Math.max(n, s.score ?? 0), 0),
-        last_played_at: history[0]?.created_at ?? null,
+        last_played_at: history[0]?.created_at ?? null,\n        history: history.slice(0, 20).map((s: any) => ({ score: s.score ?? 0, rounds: s.rounds ?? 0, created_at: s.created_at, status: s.status })),
       };
     });
   });
