@@ -140,7 +140,7 @@ export default function Platform() {
             </div>
             <div className="platform-input platform-home-input">
               <span>R$</span>
-              <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-describedby="real-game-status"/>
+              <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
           <div className="platform-home-reward">
@@ -148,12 +148,11 @@ export default function Platform() {
             <strong>{formatBRL(data.balance_cents)}</strong>
             <small>Saldo real disponível na sua carteira Pix.</small>
           </div>
-          <button className="play-button platform-home-cta" disabled aria-describedby="real-game-status">JOGADAS PAGAS EM CONFIGURAÇÃO</button>
-          <small id="real-game-status" className="platform-game-status">Seu saldo Pix está disponível na carteira. As partidas com entrada em dinheiro serão liberadas após a integração financeira do jogo.</small>
+          <button className="play-button platform-home-cta" disabled aria-label="Jogar">JOGAR AGORA</button>
         </section>
         <nav className="platform-nav platform-home-nav" aria-label="Navegação da plataforma">
-          <button onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
-          <button onClick={() => open("withdraw")}><ArrowUpFromLine/><span>Sacar</span></button>
+          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><ArrowUpFromLine/><span>Sacar</span></button>
+          <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
           <button className="platform-home-nav-main" aria-label="Jogar" disabled><span className="platform-home-nav-icon"><Play fill="currentColor"/></span><span>Jogar</span></button>
           <button onClick={() => open("invite")}><Users/><span>Indicar</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
