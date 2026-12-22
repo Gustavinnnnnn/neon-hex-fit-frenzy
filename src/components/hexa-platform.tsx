@@ -24,7 +24,6 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
 import { updateProfile } from "@/lib/platform.functions";
-import { Brand } from "./hexa-art";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import PlatformBanner from "./platform-banner";
 import HexaSupport from "./hexa-support";
@@ -33,6 +32,7 @@ import { formatBRL } from "@/lib/money";
 import { claimReferral } from "@/lib/platform.functions";
 import beach from "@/assets/hexa-beach.asset.json";
 import "./hexa-home-reference.css";
+import "./hexa-viewport-fit.css";
 const api = getRouteApi("/_authenticated/plataforma");
 export default function Platform() {
   const { userId } = api.useRouteContext();
@@ -117,7 +117,7 @@ export default function Platform() {
       />
       <div className="platform-shell">
         <header className="platform-header platform-home-header hexa-reference-header">
-          <div className="platform-site-brand"><Brand /></div>
+          <div className="platform-site-brand"><img className="hexa-logo-image" src="/hexa-logo.svg" alt="HEXA WIN" /></div>
           <div className="wallet-pill platform-home-balance hexa-reference-balance">
             <div>
               <small>SALDO</small>
