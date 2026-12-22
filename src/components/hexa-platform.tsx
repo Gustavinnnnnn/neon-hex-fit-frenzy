@@ -73,8 +73,7 @@ export default function Platform() {
     mutationFn: saveFn,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["platform", userId] }),
   });
-  const n = Number(bet),
-    betValid = Number.isSafeInteger(n) && n > 0 && n * 100 <= data.balance_cents;
+  const n = Number(bet);
   async function choice(tutorial: boolean) {
     try {
       await save.mutateAsync({
