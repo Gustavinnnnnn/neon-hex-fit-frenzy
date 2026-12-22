@@ -235,7 +235,7 @@ function Platform() {
           {panel === "profile" && (
             <>
               <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> {data.email || "Conta pessoal"}</span></div>
-              <div className="profile-details profile-stats"><div><span>Saldo</span><strong>{formatBRL(data.balance_cents)}</strong></div><div><span>Em saque</span><strong>{formatBRL(data.reserved_cents)}</strong></div><div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div></div>
+              <div className="profile-details profile-stats">{data.is_demo ? <div><span>Créditos virtuais</span><strong>{countCredits(data.credits)}</strong></div> : <><div><span>Saldo</span><strong>{formatBRL(data.balance_cents)}</strong></div><div><span>Em saque</span><strong>{formatBRL(data.reserved_cents)}</strong></div></>}<div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div></div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
