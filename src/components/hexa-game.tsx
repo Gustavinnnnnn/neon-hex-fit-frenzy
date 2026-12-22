@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -136,8 +137,7 @@ export default function HexaGame({
 
   const [board, setBoard] = useState<Board>({});
   const [pieces, setPieces] = useState<(Piece | null)[]>([]);
-  const [score, setScore] = useState(0),
-    [displayScore, setDisplayScore] = useState(0);
+  const [score, setScore] = useState(0);
   const [best, setBest] = useState(0),
     [initialBest, setInitialBest] = useState(0);
   const [round, setRound] = useState(1),
@@ -157,6 +157,10 @@ export default function HexaGame({
   const svgRef = useRef<SVGSVGElement>(null),
     dragRef = useRef<Drag | null>(null);
   const boardGroupRef = useRef<SVGGElement>(null);
+  const dragFrame = useRef<number | null>(null);
+  const dragMatrix = useRef<DOMMatrix | null>(null);
+  const dragScaleRef = useRef(0.7);
+  const dragSvgRef = useRef<SVGSVGElement>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -181,6 +185,7 @@ export default function HexaGame({
     setReady(true);
     return () => {
       timers.current.forEach(clearTimeout);
+      if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
       void audioRef.current?.close();
     };
   }, []);
@@ -193,18 +198,6 @@ export default function HexaGame({
       setSaveWarning(true);
     }
   }, [best, sound, haptics, ready]);
-  useEffect(() => {
-    let frame = 0;
-    const start = performance.now(),
-      from = displayScore;
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / 420, 1);
-      setDisplayScore(Math.round(from + (score - from) * (1 - (1 - t) ** 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [score]);
   useEffect(() => {
     const visibility = () => {
       if (document.hidden && screen === "game") {
@@ -262,7 +255,6 @@ export default function HexaGame({
     setPieces(setup?.pieces ?? generatePieces(1));
     setRound(1);
     setScore(0);
-    setDisplayScore(0);
     setStreak(0);
     setInitialBest(best);
     setSelected(null);
@@ -349,16 +341,18 @@ export default function HexaGame({
     });
   }
   function point(x: number, y: number): Hex | null {
-    const svg = svgRef.current,
-      matrix = boardGroupRef.current?.getScreenCTM();
-    if (!svg || !matrix) return null;
-    const p = new DOMPoint(x, y).matrixTransform(matrix.inverse());
+    const inverse = dragMatrix.current ?? boardGroupRef.current?.getScreenCTM()?.inverse();
+    if (!inverse) return null;
+    const p = new DOMPoint(x, y).matrixTransform(inverse);
     return fromPoint(p.x, p.y);
   }
   function begin(e: ReactPointerEvent<HTMLButtonElement>, piece: Piece, index: number) {
     if (ended || paused || settings || help) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    dragMatrix.current = boardGroupRef.current?.getScreenCTM()?.inverse() ?? null;
+    const matrix = svgRef.current?.getScreenCTM();
+    dragScaleRef.current = matrix ? Math.hypot(matrix.a, matrix.b) : 0.7;
     const next: Drag = {
       piece,
       index,
@@ -384,11 +378,24 @@ export default function HexaGame({
       moved: d.moved || Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6,
     };
     dragRef.current = next;
-    setDrag(next);
-    if (next.moved) setHover(point(next.x, next.y - (d.touch ? 68 : 35)));
+    if (dragFrame.current === null) {
+      dragFrame.current = requestAnimationFrame(() => {
+        dragFrame.current = null;
+        const latest = dragRef.current;
+        if (!latest) return;
+        setDrag((previous) => previous?.moved ? previous : latest);
+        if (dragSvgRef.current) dragSvgRef.current.style.transform = dragTransform(latest);
+        if (latest.moved) {
+          const at = point(latest.x, latest.y - (latest.touch ? 68 : 35));
+          setHover((previous) => previous?.q === at?.q && previous?.r === at?.r ? previous : at);
+        }
+      });
+    }
   }
   function release() {
     const d = dragRef.current;
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
     dragRef.current = null;
     setDrag(null);
     if (d?.moved) {
@@ -396,6 +403,7 @@ export default function HexaGame({
       if (at) commit(d.piece, d.index, at);
     }
     setHover(null);
+    dragMatrix.current = null;
   }
   const active = selected !== null ? pieces[selected] : null;
   const valid = Boolean(active && hover && canPlace(board, active, hover, layout));
@@ -406,9 +414,12 @@ export default function HexaGame({
   const scene = SCENES[sceneIndex] ?? SCENES[0]!;
   const turn = (dynamicScenes ? round - 1 : 0) + sceneOffset;
   const angle = layout.angles[turn % layout.angles.length] ?? 0;
-  const box = layoutBounds(layout.cells, angle);
-  const matrix = svgRef.current?.getScreenCTM();
-  const dragScale = matrix ? Math.hypot(matrix.a, matrix.b) : 0.7;
+  const box = useMemo(() => layoutBounds(layout.cells, angle), [layout, angle]);
+  const dragScale = dragScaleRef.current;
+  function dragTransform(value: Drag) {
+    const scale = dragScaleRef.current;
+    return `translate3d(${value.x - CENTER * scale}px, ${value.y - (value.touch ? 68 : 35) - CENTER * scale}px, 0)`;
+  }
   return (
     <main className="hexa-universe" data-testid={ready ? "game-ready" : "game-loading"}>
       <div className="scenery" aria-hidden="true">
@@ -538,7 +549,7 @@ export default function HexaGame({
               <div className="score-section">
                 <span className="eyebrow">PONTOS</span>
                 <div className="score-value" data-testid="score">
-                  {format(displayScore)}
+                  {format(score)}
                 </div>
                 <div className="score-subtitle record-active">
                   {newBest && (
@@ -729,13 +740,15 @@ export default function HexaGame({
       </section>
       {drag?.moved && (
         <svg
+          ref={dragSvgRef}
           className="drag-piece"
           viewBox="0 0 430 430"
           style={{
             width: 430 * dragScale,
             height: 430 * dragScale,
-            left: drag.x - CENTER * dragScale,
-            top: drag.y - (drag.touch ? 68 : 35) - CENTER * dragScale,
+            left: 0,
+            top: 0,
+            transform: dragTransform(dragRef.current ?? drag),
           }}
           aria-hidden="true"
         >

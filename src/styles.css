@@ -2553,112 +2553,152 @@ button:active {
     padding: calc(14px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
   }
 }
-@media (max-height: 720px) and (max-width: 600px) {
-  .platform-greeting {
-    padding: 14px 0 12px;
-  }
-  .platform-greeting h1 {
-    font-size: 27px;
-  }
-  .platform-game-card {
-    padding: 15px;
-  }
-  .platform-preview {
-    height: 165px;
-    margin: 5px auto;
-  }
-  .tutorial-banner {
-    padding: 10px;
-    margin: 10px 0;
-  }
-  .platform-nav {
-    padding: 3px 2px;
-  }
-  .platform-game-card .play-button {
-    min-height: 48px;
-  }
-  .platform-bet .platform-input {
-    min-height: 43px;
-  }
+/* One-screen platform: the navigation never leaves the viewport. */
+.platform-fixed {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  padding: calc(12px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom));
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
-@media (max-height: 720px) and (max-width: 600px) {
-  .platform-greeting {
-    padding: 11px 0;
-  }
-  .platform-greeting h1 {
-    margin: 3px 0;
-    font-size: 25px;
-  }
-  .platform-game-card {
-    padding: 13px;
-    border-radius: 21px;
-  }
-  .game-card-heading h2 {
-    font-size: 24px;
-  }
-  .platform-preview {
-    height: 108px;
-    margin: 4px auto;
-  }
-  .platform-bet .platform-input {
-    min-height: 39px;
-  }
-  .bet-shortcuts {
-    margin: 7px 0 9px;
-  }
-  .bet-shortcuts button {
-    min-height: 29px;
-  }
-  .platform-game-card .play-button {
-    min-height: 43px;
-  }
-  .tutorial-banner {
-    margin: 9px 0;
-    padding: 9px;
-  }
-  .tutorial-banner-icon {
-    padding: 7px;
-  }
-  .platform-nav button {
-    padding: 6px 1px;
-  }
+.platform-fixed .platform-shell {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 48px auto minmax(0, 1fr) 56px;
+  gap: 10px;
 }
-@media (max-height: 720px) and (max-width: 600px) {
-  .platform-greeting {
-    padding: 8px 0;
-  }
-  .platform-greeting .platform-tag {
-    font-size: 8px;
-  }
-  .platform-greeting h1 {
-    font-size: 23px;
-    line-height: 1.1;
-  }
-  .platform-greeting p {
-    font-size: 10px;
-  }
-  .platform-game-card {
-    padding: 11px;
-  }
-  .platform-preview {
-    height: 90px;
-  }
-  .platform-bet .platform-input {
-    margin-top: 4px;
-    min-height: 36px;
-  }
-  .bet-shortcuts {
-    margin: 6px 0 7px;
-  }
-  .tutorial-banner {
-    margin: 7px 0;
-    padding: 7px;
-  }
-  .tutorial-banner-icon {
-    padding: 5px;
-  }
-  .platform-nav button {
-    gap: 4px;
-    padding: 4px 1px;
-  }
+.platform-fixed .platform-greeting { padding: 0; }
+.platform-fixed .platform-greeting h1 { font-size: 28px; margin: 3px 0; }
+.platform-fixed .platform-tag { font-size: 10px; }
+.platform-fixed .platform-game-card {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto 50px auto;
+  gap: 4px;
+  padding: 14px;
 }
+.platform-fixed .platform-preview { height: 100%; min-height: 0; margin: 0; }
+.platform-fixed .platform-bet label { font-size: 11px; }
+.platform-fixed .platform-bet .platform-input { min-height: 48px; margin-top: 4px; }
+.platform-fixed .platform-bet input { font-size: 28px; }
+.platform-fixed .bet-shortcuts { margin: 7px 0; gap: 7px; }
+.platform-fixed .bet-shortcuts button { min-height: 34px; font-size: 14px; }
+.platform-fixed .platform-game-card .play-button { margin: 0; min-height: 50px; }
+.platform-fixed .game-demo-note { margin: 0; font-size: 10px; }
+.platform-fixed .tutorial-banner { min-height: 0; margin: 0; padding: 8px 10px; }
+.platform-fixed .tutorial-banner-icon { padding: 7px; }
+.platform-fixed .tutorial-banner strong { font-size: 14px; }
+.platform-fixed .tutorial-banner small { font-size: 11px; }
+.platform-fixed .platform-nav {
+  position: fixed;
+  z-index: 10;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100% - 28px));
+  height: 72px;
+  padding: 4px;
+  background: var(--background);
+  box-shadow: 0 8px 24px var(--tropical-shadow);
+}
+.platform-fixed .platform-nav button { font-size: 13px; gap: 6px; padding: 7px 1px; border-radius: 14px; }
+.platform-fixed .platform-nav svg { width: 25px; height: 25px; }
+.platform-fixed .platform-footer-note {
+  position: fixed;
+  bottom: calc(4px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 10px;
+}
+/* Large, legible panels, including inputs rendered outside the page. */
+.platform-dialog.neon-dialog {
+  width: calc(100% - 24px) !important;
+  max-width: 440px !important;
+  max-height: calc(100dvh - 24px);
+  padding: 24px 22px !important;
+  gap: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 20px 70px var(--tropical-shadow) !important;
+  border-color: var(--platform-edge) !important;
+}
+.platform-dialog-title { font: 700 28px/1.15 'Outfit', sans-serif; letter-spacing: -0.5px; }
+.platform-dialog-description { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+.platform-dialog .modal-symbol { width: 54px; height: 54px; margin-bottom: 0; }
+.platform-dialog .platform-form-label { font-size: 15px; margin: 12px 0; text-align: left; }
+.platform-dialog .platform-input { min-height: 60px; border-radius: 16px; gap: 9px; }
+.platform-dialog input { width: 100%; min-width: 0; background: transparent; border: 0; outline: none; color: var(--foreground); font: 600 22px/1.2 'Outfit', sans-serif; }
+.platform-dialog input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.platform-dialog input[type=number] { font-size: 36px; }
+.platform-dialog .platform-input > span { font-size: 12px; color: var(--muted-foreground); }
+.platform-dialog .play-button { width: 100%; min-height: 54px; margin-top: 12px; font-size: 15px; }
+.platform-dialog .quiet-button { font-size: 15px; min-height: 44px; margin: 0; }
+.platform-dialog form > small { display: block; margin-top: 9px; font-size: 12px; color: var(--muted-foreground); }
+.panel-balance { text-align: left; background: var(--glow-cyan); border: 1px solid var(--platform-edge); padding: 14px; border-radius: 16px; }
+.panel-balance > span { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--cyan-light); }
+.panel-balance strong { display: block; font-size: 30px; line-height: 1.2; margin-top: 4px; }
+.panel-balance small { font-size: 14px; font-weight: 500; }
+.panel-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.panel-shortcuts button { min-height: 44px; font-size: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--secondary); }
+.panel-shortcuts button.active { border-color: var(--cyan); color: var(--cyan-light); background: var(--glow-cyan); }
+.panel-shortcuts button:disabled { opacity: 0.35; }
+.platform-dialog .platform-notice { font-size: 14px; margin: 0; }
+.panel-profile .modal-symbol { display: none; }
+.profile-identity { display: grid; justify-items: center; gap: 5px; }
+.profile-avatar { width: 60px; height: 60px; border-radius: 21px; display: grid; place-items: center; background: linear-gradient(135deg, var(--purple), var(--pink)); font-size: 30px; font-weight: 800; border: 2px solid var(--pink-light); }
+.profile-identity > strong { font-size: 22px; }
+.profile-identity > span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--cyan-light); }
+.profile-details { border: 1px solid var(--platform-edge); border-radius: 15px; padding: 12px; display: grid; gap: 10px; text-align: left; background: var(--glow-cyan); }
+.profile-details > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.profile-details strong { font-size: 14px; }
+.profile-tutorial { display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; font-size: 15px; color: var(--cyan-light); min-height: 40px; }
+.invite-card { padding: 16px; border: 1px solid var(--platform-edge); border-radius: 20px; background: linear-gradient(135deg, var(--glow-purple), var(--glow-cyan)); display: grid; justify-items: center; gap: 10px; }
+.invite-card .brand { font-size: 19px; }
+.invite-friends { display: flex; align-items: center; justify-content: center; gap: 16px; color: var(--pink-light); }
+.invite-card > strong { font-size: 21px; line-height: 1.2; }
+.invite-card > span { font-size: 13px; line-height: 1.4; color: var(--muted-foreground); }
+.invite-steps { display: grid; gap: 8px; text-align: left; font-size: 14px; }
+.invite-steps b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; background: var(--glow-cyan); color: var(--cyan-light); border-radius: 8px; }
+.invite-link-label { display: block; text-align: left; font-size: 13px; color: var(--muted-foreground); }
+.invite-link-label input { display: block; font-size: 14px; font-weight: 400; margin-top: 6px; border: 1px solid var(--border); padding: 12px; border-radius: 12px; background: var(--secondary); }
+.panel-invite .modal-symbol { display: none; }
+@media (max-height: 640px) {
+  .platform-fixed .platform-shell { grid-template-rows: 44px auto minmax(0, 1fr) 50px; gap: 7px; }
+  .platform-fixed .platform-greeting .platform-tag, .platform-fixed .platform-greeting p { display: none; }
+  .platform-fixed .platform-greeting h1 { font-size: 25px; }
+  .platform-fixed .platform-game-card { padding: 10px 12px; grid-template-rows: auto minmax(0, 1fr) auto 48px; }
+  .platform-fixed .game-demo-note { display: none; }
+  .platform-fixed .game-card-heading h2 { font-size: 24px; }
+  .platform-fixed .platform-game-card .play-button { min-height: 48px; }
+  .platform-dialog.neon-dialog { gap: 8px !important; padding: 20px 18px !important; }
+  .platform-dialog-title { font-size: 26px; }
+  .platform-dialog-description { font-size: 13px; }
+  .platform-dialog .play-button { min-height: 48px; margin-top: 8px; }
+  .platform-dialog .platform-form-label { margin: 8px 0; }
+  .invite-card { padding: 12px; gap: 7px; }
+  .profile-avatar { width: 48px; height: 48px; font-size: 26px; }
+}
+/* Keep neon volume without repainting a filtered SVG for every gesture. */
+.screen-game { backdrop-filter: none; }
+.screen-game .filled, .screen-game .preview-valid .gem-face { filter: none; }
+.drag-piece { filter: none; will-change: transform; }
+@media (max-width: 600px) {
+  .hexa-universe { position: fixed; inset: 0; height: 100dvh; min-height: 0; overscroll-behavior: none; }
+  .game-shell { min-height: 0; }
+}
+@media (max-height: 640px) {
+  .platform-dialog.panel-profile { gap: 6px !important; padding-top: 16px !important; padding-bottom: 16px !important; }
+  .panel-profile .profile-details { padding: 10px; gap: 8px; }
+  .panel-profile .profile-identity { gap: 3px; }
+  .panel-profile .platform-form-label { margin: 5px 0; }
+  .panel-profile .platform-input { min-height: 52px; }
+}
+@media (max-height: 640px) {
+  .panel-invite .invite-card .brand { display: none; }
+  .platform-dialog.panel-invite { gap: 7px !important; padding-top: 18px !important; padding-bottom: 18px !important; }
+  .panel-invite .invite-card > strong { font-size: 19px; }
+  .panel-invite .invite-card > span { font-size: 12px; }
+}
+.platform-dialog[data-state] { animation: none; }

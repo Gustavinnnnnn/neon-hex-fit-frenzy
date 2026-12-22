@@ -27,4 +27,10 @@
 
 - [x] Verificar partidas demonstrativas sem débito ou prêmio, conforme confirmado.
 
-Verificação pendente: confirmação por e-mail e entrada com Google/Lovable exigem interação com os serviços externos; telas e conta temporária verificadas.
+Verificação pendente: entrada com Google/Lovable exige interação com os serviços externos. Cadastro sem confirmação de e-mail verificado.
+
+## Tela fixa e fluidez
+- [x] Fixar plataforma e rodapé em uma única tela, sem rolagem.
+- [x] Ampliar Saque e Depósito e enriquecer Perfil e Indique com informações reais disponíveis.
+- [x] Reduzir custo do arraste e encaixe sem alterar regras.
+- [x] Verificar tela pequena, painéis e encaixes no navegador e rodar testes.

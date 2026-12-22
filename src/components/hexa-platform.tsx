@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -14,6 +14,8 @@ import {
   Sparkles,
   UserRound,
   Users,
+  Share2,
+  ShieldCheck,
   Waves,
   X,
 } from "lucide-react";
@@ -39,6 +41,24 @@ export default function Platform() {
     [note, setNote] = useState("");
   const [invite, setInvite] = useState(!data.profile.tutorial_seen),
     [signingOut, setSigningOut] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState("");
+  useEffect(() => {
+    setInviteUrl(window.location.origin + "/?convite=" + encodeURIComponent(userId));
+  }, [userId]);
+  async function shareInvite(copy = false) {
+    try {
+      if (!copy && navigator.share) {
+        await navigator.share({ title: "HEXA NEON", text: "Vem encaixar, combinar e jogar comigo!", url: inviteUrl });
+        setNote("Convite compartilhado!");
+      } else {
+        await navigator.clipboard.writeText(inviteUrl);
+        setNote("Link copiado! Envie para seus amigos.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setNote("Selecione e copie o endereço do convite abaixo.");
+    }
+  }
   const saveFn = useServerFn(updateProfile),
     transferFn = useServerFn(transferDemo);
   const save = useMutation({
@@ -93,7 +113,7 @@ export default function Platform() {
   };
   return (
     <main
-      className="platform-universe"
+      className="platform-universe platform-fixed"
       style={{ "--platform-scene": `url(${beach.url})` } as React.CSSProperties}
       data-testid="platform-ready"
     >
@@ -235,12 +255,12 @@ export default function Platform() {
         <small className="platform-footer-note">Créditos virtuais · Sem dinheiro real</small>
       </div>
       <Dialog open={invite} onOpenChange={setInvite}>
-        <DialogContent className="neon-dialog">
+        <DialogContent className="neon-dialog platform-dialog">
           <div className="modal-symbol">
             <Hand size={30} />
           </div>
-          <DialogTitle>Vamos aprender juntos?</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="platform-dialog-title">Vamos aprender juntos?</DialogTitle>
+          <DialogDescription className="platform-dialog-description">
             Veja a mão demonstrando o encaixe e jogue uma rodada com dicas. É opcional e sem aposta.
           </DialogDescription>
           {note && <p role="alert">{note}</p>}
@@ -259,7 +279,7 @@ export default function Platform() {
           if (!value) setPanel(null);
         }}
       >
-        <DialogContent className="neon-dialog">
+        <DialogContent className={`neon-dialog platform-dialog panel-${panel}`}>
           <div className="modal-symbol">
             {panel === "profile" ? (
               <UserRound size={28} />
@@ -269,7 +289,7 @@ export default function Platform() {
               <Coins size={28} />
             )}
           </div>
-          <DialogTitle>
+          <DialogTitle className="platform-dialog-title">
             {panel === "deposit"
               ? "Depósito simulado"
               : panel === "withdraw"
@@ -278,7 +298,7 @@ export default function Platform() {
                   ? "Seu perfil neon"
                   : "Convide para jogar"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="platform-dialog-description">
             {panel === "deposit" || panel === "withdraw"
               ? "Apenas créditos de demonstração. Não usamos Pix, cartão ou conta bancária."
               : panel === "profile"
@@ -287,20 +307,26 @@ export default function Platform() {
           </DialogDescription>
           {(panel === "deposit" || panel === "withdraw") && (
             <form onSubmit={submitTransfer}>
+              <div className="panel-balance"><span>SALDO DISPONÍVEL</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
               <label className="platform-form-label">
                 Quantidade de créditos
                 <div className="platform-input">
                   <Coins size={18} />
                   <input
                     type="number"
+                    inputMode="numeric"
                     required
                     min={1}
                     max={panel === "withdraw" ? Math.min(10000, data.credits) : 10000}
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                   />
+                  <span>créditos</span>
                 </div>
               </label>
+              <div className="panel-shortcuts">
+                {[50, 100, 500].map((value) => <button type="button" key={value} className={Number(amount) === value ? "active" : ""} disabled={panel === "withdraw" && value > data.credits} onClick={() => setAmount(String(value))}>{value.toLocaleString("pt-BR")}</button>)}
+              </div>
               <small>De 1 a 10.000 créditos por simulação.</small>
               <button
                 className="play-button"
@@ -317,6 +343,8 @@ export default function Platform() {
           )}
           {panel === "profile" && (
             <>
+              <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> Conta pessoal · Créditos virtuais</span></div>
+              <div className="profile-details"><div><span>Seu saldo</span><strong>{data.credits.toLocaleString("pt-BR")} créditos</strong></div><div><span>Tutorial</span><strong>{data.profile.tutorial_seen ? "Já apresentado" : "Pronto para começar"}</strong></div></div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -348,6 +376,7 @@ export default function Platform() {
                   <ArrowRight size={18} />
                 </button>
               </form>
+              <Link className="profile-tutorial" to="/jogo" search={{ mode: "tutorial" }}><Hand size={19} /> Praticar no tutorial <ArrowRight size={17} /></Link>
               <button className="quiet-button" disabled={signingOut} onClick={signOut}>
                 <LogOut size={16} />
                 Sair da conta
@@ -355,23 +384,13 @@ export default function Platform() {
             </>
           )}
           {panel === "invite" && (
-            <button
-              className="play-button"
-              onClick={async () => {
-                try {
-                  const url = window.location.origin + "/?convite=" + encodeURIComponent(userId);
-                  await navigator.clipboard.writeText(url);
-                  setNote("Link copiado!");
-                } catch {
-                  setNote(
-                    "Não foi possível copiar automaticamente. Compartilhe o endereço deste site.",
-                  );
-                }
-              }}
-            >
-              <Copy size={18} />
-              COPIAR LINK
-            </button>
+            <>
+              <div className="invite-card"><Brand /><div className="invite-friends"><UserRound size={26} /><Sparkles size={28} /><Users size={30} /></div><strong>Boas jogadas são melhores com amigos.</strong><span>Convide sua turma para descobrir o HEXA NEON.</span></div>
+              <div className="invite-steps"><span><b>1</b> Envie seu convite</span><span><b>2</b> Seu amigo cria a conta e joga</span></div>
+              <label className="invite-link-label">Seu convite<input aria-label="Seu link de convite" value={inviteUrl} readOnly onFocus={(e) => e.currentTarget.select()} /></label>
+              <button className="play-button" onClick={() => void shareInvite()}><Share2 size={21} /> COMPARTILHAR CONVITE</button>
+              <button className="quiet-button" onClick={() => void shareInvite(true)}><Copy size={18} /> Copiar link</button>
+            </>
           )}
           {(note || transfer.isError) && (
             <p className="platform-notice" role="status">
