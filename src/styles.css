@@ -557,14 +557,6 @@ button:active {
   stroke: var(--primary);
   stroke-width: 2;
 }
-.board-halo {
-  position: absolute;
-  width: 70%;
-  height: 75%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, var(--glow-purple), transparent 65%);
-  pointer-events: none;
-}
 .points-toast {
   position: absolute;
   top: 35%;
@@ -1498,20 +1490,6 @@ button:active {
   margin: 5px 0;
   isolation: isolate;
 }
-.board-halo {
-  width: 285px;
-  height: 285px;
-  max-width: 94%;
-  max-height: 94%;
-  background: var(--tropical-glass);
-  border: 1px solid var(--tropical-edge);
-  box-shadow:
-    0 12px 35px var(--tropical-shadow),
-    inset 0 1px 0 var(--tropical-edge);
-  backdrop-filter: blur(12px);
-  border-radius: 38%;
-  z-index: -1;
-}
 .game-board {
   width: 320px;
   height: 320px;
@@ -1519,7 +1497,6 @@ button:active {
   max-height: 100%;
   flex-shrink: 1;
   animation: none;
-  filter: drop-shadow(0 4px 4px var(--tropical-shadow));
 }
 .empty .gem-face {
   fill: color-mix(in oklch, var(--cell) 65%, var(--blue-dark));
@@ -1728,10 +1705,6 @@ button:active {
     height: 290px;
     max-height: 100%;
   }
-  .board-halo {
-    width: 255px;
-    height: 255px;
-  }
   .piece-slot {
     height: 100px;
     padding: 9px 6px 12px;
@@ -1797,10 +1770,6 @@ button:active {
     width: 255px;
     height: 255px;
     max-height: 100%;
-  }
-  .board-halo {
-    width: 224px;
-    height: 224px;
   }
   .piece-slot {
     height: 90px;
@@ -1880,12 +1849,6 @@ button:active {
   aspect-ratio: 1;
   max-width: 100%;
   max-height: 100%;
-}
-.screen-game .board-halo {
-  width: 96%;
-  height: auto;
-  aspect-ratio: 1;
-  max-height: 96%;
 }
 .screen-game .tray-heading {
   font-size: 13px;

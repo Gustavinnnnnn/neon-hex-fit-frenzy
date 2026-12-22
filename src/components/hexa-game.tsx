@@ -461,7 +461,6 @@ export default function HexaGame() {
               </div>
             </div>
             <div className="board-area">
-              <div className="board-halo" />
               <svg
                 ref={svgRef}
                 className="game-board"
