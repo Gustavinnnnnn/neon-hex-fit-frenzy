@@ -1,0 +1,117 @@
+import { useId } from "react";
+import { position, SIZE, pieceBounds, type Color, type Hex, type Piece } from "@/lib/hexa-engine";
+
+export function hexPath(radius: number) {
+  const points = Array.from({ length: 6 }, (_, i) => ({
+    x: Math.cos(((i * 60 - 30) * Math.PI) / 180) * radius,
+    y: Math.sin(((i * 60 - 30) * Math.PI) / 180) * radius,
+  }));
+  const corners = points.map((p, i) => {
+    const prev = points[(i + 5) % 6]!,
+      next = points[(i + 1) % 6]!;
+    return {
+      a: { x: p.x + (prev.x - p.x) * 0.12, y: p.y + (prev.y - p.y) * 0.12 },
+      p,
+      b: { x: p.x + (next.x - p.x) * 0.12, y: p.y + (next.y - p.y) * 0.12 },
+    };
+  });
+  return (
+    corners
+      .map((c, i) => `${i === 0 ? "M" : "L"}${c.a.x},${c.a.y} Q${c.p.x},${c.p.y} ${c.b.x},${c.b.y}`)
+      .join(" ") + " Z"
+  );
+}
+export function HexDefs({ id }: { id: string }) {
+  const colors: Color[] = ["cyan", "blue", "purple", "pink", "lime", "orange", "yellow"];
+  return (
+    <defs>
+      {colors.map((c) => (
+        <linearGradient id={`${id}-${c}`} key={c} x1="0" y1="0" x2=".65" y2="1">
+          <stop offset="0" stopColor={`var(--${c}-light)`} />
+          <stop offset=".45" stopColor={`var(--${c})`} />
+          <stop offset="1" stopColor={`var(--${c}-dark)`} />
+        </linearGradient>
+      ))}
+      <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="var(--foreground)" stopOpacity=".55" />
+        <stop offset="1" stopColor="var(--foreground)" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+  );
+}
+export function Gem({
+  cell,
+  color,
+  id,
+  className = "",
+  opacity = 1,
+}: {
+  cell: Hex;
+  color?: Color;
+  id: string;
+  className?: string;
+  opacity?: number;
+}) {
+  const { x, y } = position(cell);
+  return (
+    <g
+      transform={`translate(${x} ${y})`}
+      className={`${color ? "gem filled" : "gem empty"} ${className}`}
+      style={
+        {
+          "--gem-color": color ? `var(--${color})` : "var(--border)",
+          opacity,
+        } as React.CSSProperties
+      }
+    >
+      <path className="gem-base" d={hexPath(SIZE - 1)} transform="translate(0 2.5)" />
+      <path
+        className="gem-face"
+        d={hexPath(SIZE - 1)}
+        fill={color ? `url(#${id}-${color})` : "var(--cell)"}
+      />
+      {color && (
+        <>
+          <path d={hexPath(SIZE - 4)} fill="none" stroke={`url(#${id}-shine)`} strokeWidth=".8" />
+          <path
+            d="M-15,-9 L-1,-17 Q0,-18 2,-17 L15,-9"
+            fill="none"
+            stroke="var(--foreground)"
+            strokeOpacity=".55"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </g>
+  );
+}
+export function PieceArt({ piece }: { piece: Piece }) {
+  const id = useId().replaceAll(":", "");
+  const b = pieceBounds(piece);
+  return (
+    <svg
+      viewBox={`${b.minX - 7} ${b.minY - 7} ${b.width + 14} ${b.height + 14}`}
+      className="piece-art"
+      aria-hidden="true"
+    >
+      <HexDefs id={id} />
+      {piece.cells.map((c, i) => (
+        <Gem key={i} cell={c} color={piece.color} id={id} />
+      ))}
+    </svg>
+  );
+}
+export function Brand({ large = false }: { large?: boolean }) {
+  return (
+    <div className={`brand ${large ? "brand-large" : ""}`}>
+      <svg className="brand-mark" viewBox="0 0 40 44" aria-hidden="true">
+        <path d="M20 2 37 12v20L20 42 3 32V12Z" />
+        <path d="M13 14v16m14-16v16M13 22h14" />
+      </svg>
+      <div className="brand-name">
+        HEXA<span>NEON</span>
+      </div>
+    </div>
+  );
+}

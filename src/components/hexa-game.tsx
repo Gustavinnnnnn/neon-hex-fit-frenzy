@@ -1,0 +1,764 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Crown,
+  Home,
+  Info,
+  Maximize,
+  Pause,
+  Play,
+  RotateCcw,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  Volume2,
+  Vibrate,
+  X,
+  Zap,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Brand, Gem, HexDefs, PieceArt } from "@/components/hexa-art";
+import {
+  CELLS,
+  CENTER,
+  SIZE,
+  canPlace,
+  fromPoint,
+  generatePieces,
+  hasMoves,
+  key,
+  place,
+  position,
+  targets,
+  type Board,
+  type Hex,
+  type Piece,
+} from "@/lib/hexa-engine";
+
+type Screen = "home" | "game" | "over";
+type Drag = {
+  piece: Piece;
+  index: number;
+  x: number;
+  y: number;
+  startX: number;
+  startY: number;
+  moved: boolean;
+  touch: boolean;
+};
+type Burst = { id: number; removed: Board; points: number; lines: number; multiplier: number };
+const format = (n: number) => n.toLocaleString("pt-BR");
+const DEMO: Board = {
+  "-2,-1": "purple",
+  "-1,-1": "purple",
+  "-2,0": "purple",
+  "-1,0": "purple",
+  "0,-3": "cyan",
+  "1,-3": "cyan",
+  "0,-2": "cyan",
+  "2,-2": "blue",
+  "2,-1": "blue",
+  "1,0": "blue",
+  "2,0": "blue",
+  "-3,2": "pink",
+  "-2,2": "pink",
+  "-2,1": "pink",
+  "0,1": "orange",
+  "1,1": "orange",
+  "0,2": "orange",
+  "1,2": "orange",
+  "-1,3": "lime",
+  "0,3": "lime",
+};
+
+export default function HexaGame() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [ended, setEnded] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [board, setBoard] = useState<Board>({});
+  const [pieces, setPieces] = useState<(Piece | null)[]>([]);
+  const [score, setScore] = useState(0),
+    [displayScore, setDisplayScore] = useState(0);
+  const [best, setBest] = useState(0),
+    [initialBest, setInitialBest] = useState(0);
+  const [round, setRound] = useState(1),
+    [streak, setStreak] = useState(0);
+  const [paused, setPaused] = useState(false),
+    [settings, setSettings] = useState(false),
+    [help, setHelp] = useState(false);
+  const [sound, setSound] = useState(true),
+    [haptics, setHaptics] = useState(true);
+  const [selected, setSelected] = useState<number | null>(null),
+    [hover, setHover] = useState<Hex | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null),
+    [burst, setBurst] = useState<Burst | null>(null);
+  const [message, setMessage] = useState(""),
+    [placed, setPlaced] = useState<string[]>([]);
+  const [saveWarning, setSaveWarning] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null),
+    dragRef = useRef<Drag | null>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const later = (fn: () => void, delay: number) => {
+    timers.current.push(setTimeout(fn, delay));
+  };
+  useEffect(() => {
+    try {
+      const n = Number(localStorage.getItem("hexa-neon-best"));
+      if (Number.isFinite(n) && n >= 0) setBest(n);
+      const p = localStorage.getItem("hexa-neon-preferences");
+      if (p) {
+        const v = JSON.parse(p) as { sound?: boolean; haptics?: boolean };
+        setSound(v.sound !== false);
+        setHaptics(v.haptics !== false);
+      }
+    } catch {
+      setSaveWarning(true);
+    }
+    setReady(true);
+    return () => {
+      timers.current.forEach(clearTimeout);
+      void audioRef.current?.close();
+    };
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem("hexa-neon-best", String(best));
+      localStorage.setItem("hexa-neon-preferences", JSON.stringify({ sound, haptics }));
+    } catch {
+      setSaveWarning(true);
+    }
+  }, [best, sound, haptics, ready]);
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now(),
+      from = displayScore;
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / 420, 1);
+      setDisplayScore(Math.round(from + (score - from) * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score]);
+  useEffect(() => {
+    const visibility = () => {
+      if (document.hidden && screen === "game") {
+        setPaused(true);
+        dragRef.current = null;
+        setDrag(null);
+        setHover(null);
+      }
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && screen === "game" && !settings && !help) setPaused((p) => !p);
+    };
+    document.addEventListener("visibilitychange", visibility);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [screen, settings, help]);
+  function feedback(clear = false) {
+    if (haptics && "vibrate" in navigator) navigator.vibrate(clear ? [20, 25, 35] : 12);
+    if (!sound) return;
+    try {
+      const audio = audioRef.current ?? new AudioContext();
+      audioRef.current = audio;
+      void audio.resume();
+      const osc = audio.createOscillator(),
+        gain = audio.createGain();
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(clear ? 620 : 380, audio.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(clear ? 1200 : 680, audio.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.055, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
+      osc.start();
+      osc.stop(audio.currentTime + 0.2);
+    } catch {
+      /* Audio is optional on unsupported browsers. */
+    }
+  }
+  function start() {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setEnded(false);
+    setBoard({});
+    setPieces(generatePieces(1));
+    setRound(1);
+    setScore(0);
+    setDisplayScore(0);
+    setStreak(0);
+    setInitialBest(best);
+    setSelected(null);
+    setHover(null);
+    setDrag(null);
+    dragRef.current = null;
+    setBurst(null);
+    setPlaced([]);
+    setMessage("");
+    setPaused(false);
+    setScreen("game");
+  }
+  function commit(piece: Piece, index: number, at: Hex) {
+    if (ended || paused || settings || help || screen !== "game") return;
+    const result = place(board, piece, at, streak);
+    if (!result) {
+      setMessage("Esse espaço não está livre");
+      later(() => setMessage(""), 1500);
+      return;
+    }
+    feedback(result.lines > 0);
+    const nextScore = score + result.points;
+    setBoard(result.board);
+    setScore(nextScore);
+    setBest((b) => Math.max(b, nextScore));
+    setStreak(result.streak);
+    setPlaced(targets(piece, at).map(key));
+    later(() => setPlaced([]), 450);
+    if (burstTimer.current) clearTimeout(burstTimer.current);
+    setBurst({
+      id: Date.now(),
+      removed: result.removed,
+      points: result.points,
+      lines: result.lines,
+      multiplier: result.multiplier,
+    });
+    burstTimer.current = setTimeout(() => setBurst(null), 1200);
+    timers.current.push(burstTimer.current);
+    let nextPieces = pieces.map((p, i) => (i === index ? null : p));
+    if (nextPieces.every((p) => p === null)) {
+      nextPieces = generatePieces(round + 1);
+      setRound((r) => r + 1);
+    }
+    setPieces(nextPieces);
+    setSelected(null);
+    setHover(null);
+    if (!hasMoves(result.board, nextPieces)) {
+      setEnded(true);
+      later(() => setScreen("over"), 1000);
+    }
+  }
+  function point(x: number, y: number): Hex | null {
+    const svg = svgRef.current,
+      matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return null;
+    const p = new DOMPoint(x, y).matrixTransform(matrix.inverse());
+    return fromPoint(p.x, p.y);
+  }
+  function begin(e: ReactPointerEvent<HTMLButtonElement>, piece: Piece, index: number) {
+    if (ended || paused || settings || help) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const next: Drag = {
+      piece,
+      index,
+      x: e.clientX,
+      y: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+      touch: e.pointerType === "touch",
+    };
+    dragRef.current = next;
+    setDrag(next);
+    setSelected(index);
+    setHover(null);
+  }
+  function move(e: ReactPointerEvent<HTMLButtonElement>) {
+    const d = dragRef.current;
+    if (!d) return;
+    const next = {
+      ...d,
+      x: e.clientX,
+      y: e.clientY,
+      moved: d.moved || Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6,
+    };
+    dragRef.current = next;
+    setDrag(next);
+    if (next.moved) setHover(point(next.x, next.y - (d.touch ? 68 : 35)));
+  }
+  function release() {
+    const d = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    if (d?.moved) {
+      const at = point(d.x, d.y - (d.touch ? 68 : 35));
+      if (at) commit(d.piece, d.index, at);
+    }
+    setHover(null);
+  }
+  const active = selected !== null ? pieces[selected] : null;
+  const valid = Boolean(active && hover && canPlace(board, active, hover));
+  const preview = new Set(active && hover ? targets(active, hover).map(key) : []);
+  const goal = (Math.floor(score / 1000) + 1) * 1000;
+  const newBest = score > initialBest && score > 0;
+  const dragScale = svgRef.current?.getScreenCTM()?.a ?? 0.8;
+  return (
+    <main className="hexa-universe" data-testid={ready ? "game-ready" : "game-loading"}>
+      <div className="ambient ambient-cyan" />
+      <div className="ambient ambient-purple" />
+      <div className="starfield" />
+      <div className="desktop-caption">
+        <span className="status-dot" /> UM DESAFIO. INFINITAS POSSIBILIDADES.
+      </div>
+      <section className={`game-shell screen-${screen}`} aria-label="HEXA NEON">
+        <header className="game-header">
+          <button
+            className="brand-button"
+            aria-label="Voltar ao início"
+            onClick={() => (screen === "game" ? setPaused(true) : setScreen("home"))}
+          >
+            <Brand />
+          </button>
+          <div className="header-actions">
+            <div className="best-pill">
+              <Crown size={14} />
+              <span>{format(best)}</span>
+            </div>
+            <button
+              className="icon-button"
+              aria-label="Configurações"
+              onClick={() => setSettings(true)}
+            >
+              <Settings2 size={19} />
+            </button>
+          </div>
+        </header>
+        {screen === "home" ? (
+          <div className="home-content">
+            <div className="home-intro">
+              <span className="eyebrow">
+                <span className="status-dot" /> ENTRE NO SEU ESTADO DE FLOW
+              </span>
+              <h1>
+                Encaixe. Combine.
+                <br />
+                <span>Acenda sua mente.</span>
+              </h1>
+              <p>
+                Um universo de possibilidades.
+                <br />
+                Uma peça de cada vez.
+              </p>
+            </div>
+            <div className="home-board">
+              <div className="orbit orbit-one" />
+              <div className="orbit orbit-two" />
+              <svg
+                viewBox="0 0 430 430"
+                aria-label="Ilustração de peças neon no tabuleiro hexagonal"
+              >
+                <HexDefs id="home" />
+                {CELLS.map((c) => (
+                  <Gem
+                    key={key(c)}
+                    cell={c}
+                    id="home"
+                    {...(DEMO[key(c)] ? { color: DEMO[key(c)]! } : {})}
+                  />
+                ))}
+              </svg>
+              <div className="floating-badge">
+                <Zap size={14} /> ENCONTRE SUA PRÓXIMA COMBINAÇÃO
+              </div>
+            </div>
+            <div className="home-bottom">
+              <button className="play-button" onClick={start} disabled={!ready}>
+                <Play size={20} fill="currentColor" />
+                <span>JOGAR</span>
+                <ArrowRight size={20} />
+              </button>
+              <div className="home-record">
+                <Crown size={16} />
+                <span>SEU RECORDE</span>
+                <strong>{format(best)}</strong>
+              </div>
+              <button className="how-button" onClick={() => setHelp(true)}>
+                <Info size={14} /> Como jogar <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="score-section">
+              <span className="eyebrow">
+                {screen === "over" ? "PONTUAÇÃO FINAL" : "SUA PONTUAÇÃO"}
+              </span>
+              <div className="score-value" data-testid="score">
+                {format(displayScore)}
+              </div>
+              <div className={`score-subtitle ${newBest ? "record-active" : ""}`}>
+                <Crown size={13} />
+                {newBest ? "Você está fazendo história!" : `Seu melhor: ${format(best)}`}
+              </div>
+              <div className="progress-label">
+                <span>
+                  <Zap size={11} /> PRÓXIMO NÍVEL
+                </span>
+                <span>{format(goal)} PTS</span>
+              </div>
+              <div className="progress-track">
+                <div style={{ width: `${(score % 1000) / 10}%` }} />
+              </div>
+            </div>
+            <div className="board-area">
+              <div className="board-halo" />
+              <svg
+                ref={svgRef}
+                className="game-board"
+                viewBox="27 48 376 334"
+                aria-label="Tabuleiro hexagonal"
+                data-testid="board"
+              >
+                <HexDefs id="board" />
+                {CELLS.map((c) => {
+                  const k = key(c),
+                    color = board[k],
+                    isPreview = preview.has(k);
+                  return (
+                    <g
+                      key={k}
+                      data-testid={`cell-${k}`}
+                      role="button"
+                      aria-label={`Célula ${c.q}, ${c.r}${color ? ", ocupada" : ", livre"}`}
+                      tabIndex={active && !color ? 0 : -1}
+                      onClick={() => {
+                        if (active && selected !== null && !paused && !settings && !help)
+                          commit(active, selected, c);
+                      }}
+                      onKeyDown={(e) => {
+                        if ((e.key === "Enter" || e.key === " ") && active && selected !== null) {
+                          e.preventDefault();
+                          commit(active, selected, c);
+                        }
+                      }}
+                    >
+                      <Gem
+                        cell={c}
+                        id="board"
+                        {...(color ? { color } : {})}
+                        className={`${placed.includes(k) ? "just-placed" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
+                      />
+                      {isPreview && !color && active && (
+                        <Gem
+                          cell={c}
+                          id="board"
+                          color={active.color}
+                          opacity={valid ? 0.55 : 0.2}
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+                {burst &&
+                  Object.entries(burst.removed).map(([k, color]) => {
+                    const [q, r] = k.split(",").map(Number),
+                      cell = { q: q ?? 0, r: r ?? 0 },
+                      p = position(cell);
+                    return (
+                      <g key={`${burst.id}-${k}`}>
+                        <Gem cell={cell} id="board" color={color} className="clearing" />
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <circle
+                            key={i}
+                            cx={p.x}
+                            cy={p.y}
+                            r={2 + (i % 2)}
+                            fill={`var(--${color})`}
+                            className="particle"
+                            style={
+                              {
+                                "--dx": `${Math.cos(i * 1.26) * 55}px`,
+                                "--dy": `${Math.sin(i * 1.26) * 55}px`,
+                              } as CSSProperties
+                            }
+                          />
+                        ))}
+                      </g>
+                    );
+                  })}
+              </svg>
+              {burst && (
+                <div key={burst.id} className={`points-toast ${burst.lines ? "combo-toast" : ""}`}>
+                  {burst.lines > 0 && (
+                    <span>
+                      {burst.lines > 1 ? `${burst.lines} LINHAS · ` : ""}COMBO ×{burst.multiplier}
+                    </span>
+                  )}
+                  <strong>+{burst.points}</strong>
+                </div>
+              )}
+              {message && (
+                <div className="invalid-toast" role="status">
+                  {message}
+                </div>
+              )}
+            </div>
+            <div className="tray-section">
+              <div className="tray-heading">
+                <span>{active ? "ESCOLHA ONDE ENCAIXAR" : "ARRASTE. ENCAIXE. BRILHE."}</span>
+                <span className="round-label">RODADA {round.toString().padStart(2, "0")}</span>
+              </div>
+              <div className="piece-tray">
+                {pieces.map((piece, i) => (
+                  <button
+                    key={piece?.id ?? `empty-${i}`}
+                    className={`piece-slot ${selected === i ? "selected" : ""} ${!piece ? "used" : ""} ${drag?.moved && drag.index === i ? "drag-source" : ""}`}
+                    aria-label={
+                      piece
+                        ? `Peça ${i + 1}, ${piece.cells.length} hexágonos`
+                        : `Peça ${i + 1} utilizada`
+                    }
+                    data-testid={`piece-${i}`}
+                    disabled={!piece || ended}
+                    onPointerDown={(e) => piece && begin(e, piece, i)}
+                    onPointerMove={move}
+                    onPointerUp={release}
+                    onPointerCancel={() => {
+                      dragRef.current = null;
+                      setDrag(null);
+                      setHover(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (piece && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        setSelected(i);
+                      }
+                    }}
+                  >
+                    {piece ? <PieceArt piece={piece} /> : <Check size={22} />}
+                    <span className="slot-dot" />
+                  </button>
+                ))}
+              </div>
+              <p className="game-hint">
+                {streak > 0 ? (
+                  <>
+                    <Zap size={12} /> Sequência ativa · multiplicador ×{Math.min(streak, 5)}
+                  </>
+                ) : (
+                  <>Complete linhas em qualquer uma das 3 direções</>
+                )}
+              </p>
+            </div>
+            <footer className="game-footer">
+              <button className="icon-button" aria-label="Como jogar" onClick={() => setHelp(true)}>
+                <Info size={19} />
+              </button>
+              <button className="pause-button" onClick={() => setPaused(true)}>
+                <Pause size={14} fill="currentColor" /> PAUSAR
+              </button>
+              <button
+                className="icon-button"
+                aria-label="Tela cheia"
+                onClick={() => {
+                  if (document.fullscreenElement)
+                    void document
+                      .exitFullscreen()
+                      .catch(() => setMessage("Tela cheia indisponível"));
+                  else
+                    void document.documentElement.requestFullscreen?.().catch(() => {
+                      setMessage("Tela cheia indisponível neste navegador");
+                      later(() => setMessage(""), 1800);
+                    });
+                }}
+              >
+                <Maximize size={18} />
+              </button>
+            </footer>
+          </>
+        )}
+        {saveWarning && (
+          <p className="save-warning" role="status">
+            O navegador bloqueou o salvamento local do recorde.
+          </p>
+        )}
+      </section>
+      <div className="desktop-footer">
+        <span>FEITO PARA O SEU MOMENTO DE FLOW</span>
+        <span className="footer-diamond">◇</span>
+        <span>SEM PRESSA. SÓ POSSIBILIDADES.</span>
+      </div>
+      {drag?.moved && (
+        <svg
+          className="drag-piece"
+          viewBox="0 0 430 430"
+          style={{
+            width: 430 * dragScale,
+            height: 430 * dragScale,
+            left: drag.x - CENTER * dragScale,
+            top: drag.y - (drag.touch ? 68 : 35) - CENTER * dragScale,
+          }}
+          aria-hidden="true"
+        >
+          <HexDefs id="drag" />
+          {drag.piece.cells.map((c, i) => (
+            <Gem key={i} cell={c} color={drag.piece.color} id="drag" />
+          ))}
+        </svg>
+      )}
+      <Dialog open={paused} onOpenChange={setPaused}>
+        <DialogContent className="neon-dialog">
+          <div className="modal-symbol">
+            <Pause size={30} />
+          </div>
+          <DialogTitle data-slot="dialog-title">Uma pausa para respirar.</DialogTitle>
+          <DialogDescription data-slot="dialog-description">
+            Seu universo fica exatamente onde você deixou.
+          </DialogDescription>
+          <button className="play-button" onClick={() => setPaused(false)}>
+            <Play size={17} fill="currentColor" /> CONTINUAR <ArrowRight size={17} />
+          </button>
+          <button className="secondary-button" onClick={start}>
+            <RotateCcw size={17} /> Reiniciar partida
+          </button>
+          <button
+            className="quiet-button"
+            onClick={() => {
+              setPaused(false);
+              setScreen("home");
+            }}
+          >
+            <Home size={16} /> Voltar ao início
+          </button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={settings} onOpenChange={setSettings}>
+        <DialogContent className="neon-dialog">
+          <div className="modal-symbol">
+            <Settings2 size={28} />
+          </div>
+          <DialogTitle data-slot="dialog-title">Do seu jeito.</DialogTitle>
+          <DialogDescription data-slot="dialog-description">
+            Ajuste os pequenos detalhes da sua experiência.
+          </DialogDescription>
+          <button
+            className="setting-row"
+            role="switch"
+            aria-checked={sound}
+            onClick={() => setSound((s) => !s)}
+          >
+            <Volume2 size={20} />
+            <span>
+              Efeitos sonoros<small>Sons suaves de encaixe e combo</small>
+            </span>
+            <i className={sound ? "toggle on" : "toggle"} />
+          </button>
+          <button
+            className="setting-row"
+            role="switch"
+            aria-checked={haptics}
+            onClick={() => setHaptics((s) => !s)}
+          >
+            <Vibrate size={20} />
+            <span>
+              Vibração<small>Feedback de toque, quando disponível</small>
+            </span>
+            <i className={haptics ? "toggle on" : "toggle"} />
+          </button>
+          <div className="privacy-note">
+            <ShieldCheck size={15} /> Seu recorde fica salvo neste dispositivo.
+          </div>
+          <button className="secondary-button" onClick={() => setSettings(false)}>
+            Tudo pronto <Check size={16} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={help} onOpenChange={setHelp}>
+        <DialogContent className="neon-dialog help-dialog">
+          <div className="modal-symbol">
+            <Sparkles size={28} />
+          </div>
+          <DialogTitle data-slot="dialog-title">Pequenas peças. Grandes ideias.</DialogTitle>
+          <DialogDescription data-slot="dialog-description">
+            Sem relógio. Sem pressa. Encontre o encaixe perfeito.
+          </DialogDescription>
+          <ol className="help-steps">
+            <li>
+              <b>01</b>
+              <div>
+                <strong>Arraste uma peça</strong>
+                <p>
+                  Leve uma das três peças ao tabuleiro. O brilho mostra o encaixe. Também pode tocar
+                  na peça e depois na célula.
+                </p>
+              </div>
+            </li>
+            <li>
+              <b>02</b>
+              <div>
+                <strong>Acenda uma linha inteira</strong>
+                <p>Complete linhas em qualquer um dos três eixos hexagonais para liberar espaço.</p>
+              </div>
+            </li>
+            <li>
+              <b>03</b>
+              <div>
+                <strong>Entre no ritmo dos combos</strong>
+                <p>
+                  Cada hexágono encaixado vale 10 pontos. Linhas dão 20 por célula + 50 por linha.
+                  Elimine em jogadas seguidas para multiplicar o bônus até ×5.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <p className="help-end">A partida termina quando nenhuma peça disponível cabe.</p>
+          <button className="play-button" onClick={() => setHelp(false)}>
+            ENTENDI <ArrowRight size={18} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={screen === "over"}
+        onOpenChange={(open) => {
+          if (!open) setScreen("home");
+        }}
+      >
+        <DialogContent className={`neon-dialog end-dialog ${newBest ? "new-record" : ""}`}>
+          <div className="modal-symbol trophy">
+            <Crown size={42} />
+          </div>
+          <span className="eyebrow">
+            {newBest ? "VOCÊ SUPEROU SEUS LIMITES" : "CADA PARTIDA, UMA NOVA POSSIBILIDADE"}
+          </span>
+          <DialogTitle data-slot="dialog-title">
+            {newBest ? "Novo recorde!" : "Seu universo brilhou."}
+          </DialogTitle>
+          <DialogDescription data-slot="dialog-description">
+            {newBest
+              ? "Uma nova marca para chamar de sua."
+              : "Não há mais encaixes. Que tal uma nova combinação?"}
+          </DialogDescription>
+          <div className="final-score">
+            {format(score)}
+            <span>PONTOS</span>
+          </div>
+          <div className="end-record">
+            <Crown size={16} /> Melhor pontuação <strong>{format(best)}</strong>
+          </div>
+          <button className="play-button" onClick={start}>
+            <RotateCcw size={18} /> JOGAR NOVAMENTE <ArrowRight size={18} />
+          </button>
+          <button className="quiet-button" onClick={() => setScreen("home")}>
+            <Home size={16} /> Voltar ao início
+          </button>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+}

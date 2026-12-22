@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game architecture
+- Keep hex geometry and scoring in a pure client-safe engine with unit tests; use axial coordinates so all three line axes are correct.
+- Render the game with SVG and Pointer Events; share geometry between rendering and hit testing to prevent touch placement drift.
+- Store the personal best and preferences locally as explicitly requested; this offline single-player game requires no remote service.
