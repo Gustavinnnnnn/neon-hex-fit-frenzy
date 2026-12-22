@@ -10,11 +10,12 @@ import {
   Waves,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useServerFn } from "@tanstack/react-start";
 import { trackAffiliateClick } from "@/lib/affiliate.functions";
-import { lovable } from "@/integrations/lovable";
 import { Brand, Gem, HexDefs } from "@/components/hexa-art";
 import beach from "@/assets/hexa-beach.asset.json";
+const affiliateClient: SupabaseClient = supabase;
 export default function AuthScreen() {
   const navigate = useNavigate();
   const trackClick = useServerFn(trackAffiliateClick);
@@ -33,7 +34,7 @@ export default function AuthScreen() {
     void supabase.auth.getSession().then(async ({ data }) => {
       if (data.session) {
         const code=sessionStorage.getItem("hexa-affiliate-code");
-        if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
+        if(code){await affiliateClient.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
         void navigate({ to: "/plataforma", replace: true });
       }
     });
@@ -120,20 +121,6 @@ export default function AuthScreen() {
           <h2>{mode === "forgot" ? "Vamos recuperar seu acesso." : "Bom ter você aqui."}</h2>
           <p>{mode === "forgot" ? "Enviaremos as instruções para seu e-mail." : "Entre e encontre seu próximo desafio."}</p>
           <form onSubmit={submit}>
-            <label>
-                Como quer ser chamado?
-                <div className="platform-input">
-                  <UserRound size={17} />
-                  <input
-                    name="name"
-                    required
-                    maxLength={80}
-                    autoComplete="nickname"
-                    placeholder="Seu nome"
-                  />
-                </div>
-              </label>
-            )}
             <label>
               E-mail
               <div className="platform-input">
