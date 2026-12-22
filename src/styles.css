@@ -2581,3 +2581,84 @@ button:active {
     min-height: 43px;
   }
 }
+@media (max-height: 720px) and (max-width: 600px) {
+  .platform-greeting {
+    padding: 11px 0;
+  }
+  .platform-greeting h1 {
+    margin: 3px 0;
+    font-size: 25px;
+  }
+  .platform-game-card {
+    padding: 13px;
+    border-radius: 21px;
+  }
+  .game-card-heading h2 {
+    font-size: 24px;
+  }
+  .platform-preview {
+    height: 108px;
+    margin: 4px auto;
+  }
+  .platform-bet .platform-input {
+    min-height: 39px;
+  }
+  .bet-shortcuts {
+    margin: 7px 0 9px;
+  }
+  .bet-shortcuts button {
+    min-height: 29px;
+  }
+  .platform-game-card .play-button {
+    min-height: 43px;
+  }
+  .tutorial-banner {
+    margin: 9px 0;
+    padding: 9px;
+  }
+  .tutorial-banner-icon {
+    padding: 7px;
+  }
+  .platform-nav button {
+    padding: 6px 1px;
+  }
+}
+@media (max-height: 720px) and (max-width: 600px) {
+  .platform-greeting {
+    padding: 8px 0;
+  }
+  .platform-greeting .platform-tag {
+    font-size: 8px;
+  }
+  .platform-greeting h1 {
+    font-size: 23px;
+    line-height: 1.1;
+  }
+  .platform-greeting p {
+    font-size: 10px;
+  }
+  .platform-game-card {
+    padding: 11px;
+  }
+  .platform-preview {
+    height: 90px;
+  }
+  .platform-bet .platform-input {
+    margin-top: 4px;
+    min-height: 36px;
+  }
+  .bet-shortcuts {
+    margin: 6px 0 7px;
+  }
+  .tutorial-banner {
+    margin: 7px 0;
+    padding: 7px;
+  }
+  .tutorial-banner-icon {
+    padding: 5px;
+  }
+  .platform-nav button {
+    gap: 4px;
+    padding: 4px 1px;
+  }
+}

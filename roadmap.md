@@ -20,9 +20,11 @@
 
 ## Plataforma
 - [x] Preparar e verificar tutorial opcional com demonstração e rodada guiada sem aposta.
-- [ ] Criar e verificar login, cadastro e perfis pessoais.
-- [ ] Criar e verificar tela central com saldo virtual e valor de demonstração.
-- [ ] Criar e verificar Saque e Depósito simulados, Perfil e Indique.
-- [ ] Conectar e verificar oferta do tutorial ao primeiro acesso.
+- [x] Criar login e cadastro; verificar formulário, acesso protegido e perfis pessoais.
+- [x] Criar e verificar tela central com saldo virtual e valor de demonstração.
+- [x] Criar e verificar Saque e Depósito simulados, Perfil e Indique.
+- [x] Conectar e verificar oferta do tutorial ao primeiro acesso.
 
-- [ ] Verificar partidas demonstrativas sem débito ou prêmio, conforme confirmado.
+- [x] Verificar partidas demonstrativas sem débito ou prêmio, conforme confirmado.
+
+Verificação pendente: confirmação por e-mail e entrada com Google/Lovable exigem interação com os serviços externos; telas e conta temporária verificadas.

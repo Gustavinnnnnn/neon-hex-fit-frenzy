@@ -903,7 +903,7 @@ export default function HexaGame({
           <button className="play-button" onClick={() => start()}>
             <RotateCcw size={18} /> JOGAR NOVAMENTE <ArrowRight size={18} />
           </button>
-          <button className="quiet-button" onClick={() => setScreen("home")}>
+          <button className="quiet-button" onClick={goHome}>
             <Home size={16} /> Voltar ao início
           </button>
         </DialogContent>
