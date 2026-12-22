@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
+import { financeQuery } from "@/lib/finance.queries";
 import { updateProfile } from "@/lib/platform.functions";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import PlatformBanner from "./platform-banner";
@@ -53,6 +54,18 @@ export default function Platform() {
   useEffect(() => {
     setInviteUrl(window.location.origin + "/?convite=" + encodeURIComponent(userId));
   }, [userId]);
+
+  // Warm wallet data and panel artwork while the home screen is idle.
+  useEffect(() => {
+    void qc.prefetchQuery(financeQuery(userId));
+    for (const item of data.banners ?? []) {
+      if (!item.url) continue;
+      const image = new Image();
+      image.decoding = "async";
+      image.src = item.url;
+      if (typeof image.decode === "function") void image.decode().catch(() => undefined);
+    }
+  }, [qc, userId, data.banners]);
   async function shareInvite(copy = false) {
     try {
       if (!copy && navigator.share) {
