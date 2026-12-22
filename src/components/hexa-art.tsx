@@ -122,13 +122,13 @@ export const PieceArt = memo(function PieceArt({ piece, angle = 0 }: { piece: Pi
 });
 export function Brand({ large = false }: { large?: boolean }) {
   return (
-    <div className={`brand ${large ? "brand-large" : ""}`}>
-      <svg className="brand-mark" viewBox="0 0 40 44" aria-hidden="true">
-        <path d="M20 2 37 12v20L20 42 3 32V12Z" />
-        <path d="M13 14v16m14-16v16M13 22h14" />
+    <div className={`brand ${large ? "brand-large" : ""}`} aria-label="HEXA WIN">
+      <svg className="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22 2 40 12.5v19L22 42 4 31.5v-19Z" fill="none" stroke="#39f51b" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M14 13v18m16-18v18M14 22h16" fill="none" stroke="#f4f8ff" strokeWidth="4.2" strokeLinecap="square" />
       </svg>
       <div className="brand-name">
-        HEXA<span>NEON</span>
+        HEXA<span>WIN</span>
       </div>
     </div>
   );
