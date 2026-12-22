@@ -43,7 +43,7 @@ export default function Platform() {
     [bet, setBet] = useState("10"),
     [name, setName] = useState(data.profile.display_name),
     [note, setNote] = useState("");
-  const [invite, setInvite] = useState(!data.profile.tutorial_seen),
+  const [invite, setInvite] = useState(false),
     [signingOut, setSigningOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
   const requestId = useRef<string | null>(null);
@@ -203,15 +203,15 @@ export default function Platform() {
           <p className="game-demo-note">A partida não desconta nem premia créditos.</p>
         </section>
         <nav className="platform-nav" aria-label="Navegação da plataforma">
-          <button onClick={() => open("withdraw")}>
-            <ArrowUpFromLine />
-            <span>Saque</span>
-          </button>
+          <button onClick={() => open("invite")}><Users /><span>Indique</span></button>
           <button onClick={() => open("deposit")}>
             <ArrowDownToLine />
             <span>Depósito</span>
           </button>
-          <button onClick={() => open("invite")}><Users /><span>Indique</span></button>
+          <button onClick={() => open("withdraw")}>
+            <ArrowUpFromLine />
+            <span>Saque</span>
+          </button>
           <button onClick={() => open("profile")}><UserRound /><span>Perfil</span></button>
         </nav>
         <small className="platform-footer-note">Créditos virtuais · Sem dinheiro real</small>
