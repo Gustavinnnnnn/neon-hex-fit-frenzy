@@ -6,6 +6,9 @@ import {
   layoutForStage,
   stageForScore,
   stageTarget,
+  stageObstacles,
+  shapesForStage,
+  obstacleShare,
   canPlace,
   fromPoint,
   generatePieces,
@@ -148,5 +151,37 @@ describe("geometria e regras HEXA NEON", () => {
     expect(stageForScore(1500)).toBe(3);
     expect(layoutForStage(1).name).not.toBe(layoutForStage(2).name);
     expect(layoutForStage(LAYOUTS.length + 1)).toBe(layoutForStage(1));
+  });
+  it("dificulta cada fase: blocos travados e peças maiores, para a partida poder acabar", () => {
+    expect(obstacleShare(1)).toBe(0);
+    expect(obstacleShare(2)).toBeCloseTo(0.12);
+    expect(obstacleShare(20)).toBe(0.5);
+    expect(stageObstacles(LAYOUTS[0]!, 1)).toEqual({});
+    for (const layout of LAYOUTS) {
+      for (const stage of [2, 4, 9]) {
+        const board = stageObstacles(layout, stage);
+        const filled = Object.keys(board);
+        expect(filled.length).toBeGreaterThan(0);
+        expect(filled.length).toBeLessThanOrEqual(Math.floor(layout.cells.length * obstacleShare(stage)));
+        expect(filled.every((k) => layout.keys.has(k))).toBe(true);
+        expect(layout.lines.some((line) => line.every((c) => board[key(c)]))).toBe(false);
+      }
+    }
+    expect(Math.min(...shapesForStage(1).map((s) => s.length))).toBe(1);
+    expect(Math.min(...shapesForStage(3).map((s) => s.length))).toBe(3);
+    expect(Math.min(...shapesForStage(5).map((s) => s.length))).toBe(4);
+    expect(Math.max(...shapesForStage(1).map((s) => s.length))).toBe(4);
+    expect(Math.max(...shapesForStage(2).map((s) => s.length))).toBe(5);
+    expect(generatePieces(1, () => 0, 5).every((p) => p.cells.length >= 4)).toBe(true);
+  });
+  it("encerra a partida quando nenhuma peça cabe no tabuleiro", () => {
+    const layout = LAYOUTS[0]!;
+    const board: Board = {};
+    layout.cells.forEach((c, i) => {
+      if (i % 2 === 0) board[key(c)] = "pink";
+    });
+    const big = generatePieces(1, () => 0.99, 5);
+    expect(hasMoves(board, big, layout)).toBe(false);
+    expect(hasMoves({}, big, layout)).toBe(true);
   });
 });

@@ -3033,3 +3033,85 @@ button:active {
   .platform-fixed .platform-home-nav { bottom: calc(8px + env(safe-area-inset-bottom)); height: 60px; min-height: 60px; }
   .platform-home-nav-icon { width: 42px; height: 42px; flex-basis: 42px; margin-top: -19px; }
 }
+
+/* Drag preview lives in its own layer, so the board cells are not repainted per move. */
+.preview-layer { pointer-events: none; }
+.preview-ring { fill: none; stroke-width: 2; }
+.preview-ring.ok { stroke: var(--primary); }
+.preview-ring.bad { stroke: var(--pink); }
+
+/* Wallet panels (Depositar / Sacar): compact, centred, one screen on small phones. */
+.platform-dialog.panel-deposit, .platform-dialog.panel-withdraw {
+  padding: 16px 16px 18px !important;
+  gap: 9px !important;
+  max-width: 400px !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-deposit .platform-dialog-title, .panel-withdraw .platform-dialog-title { font-size: 20px; line-height: 1.2; padding: 0 30px; }
+.panel-deposit .platform-dialog-description, .panel-withdraw .platform-dialog-description {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.platform-dialog.panel-deposit .platform-banner-image, .platform-dialog.panel-withdraw .platform-banner-image,
+.platform-dialog.panel-deposit .platform-banner-image.has-image, .platform-dialog.panel-withdraw .platform-banner-image.has-image {
+  width: 100%; height: clamp(58px, 12dvh, 96px); max-height: none; aspect-ratio: auto !important; margin: 0 auto; border-radius: 14px; flex: none;
+}
+.platform-dialog.panel-deposit .platform-banner-image.has-image img, .platform-dialog.panel-withdraw .platform-banner-image.has-image img {
+  width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center;
+}
+.platform-dialog .banner-art {
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px 7px;
+  background: linear-gradient(120deg, color-mix(in oklch, var(--cyan) 26%, var(--background)), color-mix(in oklch, var(--purple) 30%, var(--background)) 55%, color-mix(in oklch, var(--pink) 26%, var(--background)));
+}
+.platform-dialog .banner-art span, .platform-dialog .banner-art span:nth-child(2), .platform-dialog .banner-art span:nth-child(3) {
+  position: static; width: 20px; height: 22px; transform: none; box-shadow: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.platform-dialog .banner-art i { display: none; }
+.platform-dialog .banner-art b { position: static; flex: 0 0 100%; font-size: 13px; line-height: 1.1; letter-spacing: .08em; text-shadow: none; }
+.wallet-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 13px; background: var(--secondary); border: 1px solid var(--border); }
+.wallet-mode button { min-height: 34px; border-radius: 10px; font: 600 13px/1 'Outfit', sans-serif; color: var(--muted-foreground); background: transparent; }
+.wallet-mode button.active { color: var(--background); background: linear-gradient(135deg, var(--cyan-light), var(--cyan)); }
+.panel-deposit form, .panel-withdraw form { display: grid; gap: 8px; text-align: left; }
+.panel-deposit .panel-balance, .panel-withdraw .panel-balance { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 13px; }
+.panel-deposit .panel-balance > span, .panel-withdraw .panel-balance > span { font-size: 10px; }
+.panel-deposit .panel-balance strong, .panel-withdraw .panel-balance strong { font-size: 19px; margin: 0; white-space: nowrap; }
+.panel-deposit .panel-balance small, .panel-withdraw .panel-balance small { font-size: 11px; }
+.panel-deposit .platform-form-label, .panel-withdraw .platform-form-label { display: grid; gap: 5px; margin: 0; font-size: 13px; }
+.panel-deposit .platform-input, .panel-withdraw .platform-input { min-height: 46px; border-radius: 13px; padding: 0 12px; display: flex; align-items: center; }
+.panel-deposit .platform-input input, .panel-withdraw .platform-input input,
+.panel-deposit .platform-input input[type=number], .panel-withdraw .platform-input input[type=number] { font-size: 20px; }
+.panel-withdraw .pix-key-input input { font-size: 16px; }
+.pix-key-input svg { flex: none; color: var(--cyan-light); }
+.panel-deposit .panel-shortcuts button, .panel-withdraw .panel-shortcuts button { min-height: 36px; font-size: 15px; border-radius: 11px; }
+.pix-key-types { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.pix-key-types button { min-height: 34px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--border); background: var(--secondary); color: var(--muted-foreground); font: 600 11px/1 'Outfit', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pix-key-types button.active { border-color: var(--cyan); color: var(--cyan-light); background: var(--glow-cyan); }
+.panel-deposit form > small, .panel-withdraw form > small { margin: 0; font-size: 11px; line-height: 1.35; text-align: center; }
+.panel-deposit .platform-notice, .panel-withdraw .platform-notice { font-size: 12px; line-height: 1.35; text-align: center; }
+.panel-deposit .play-button, .panel-withdraw .play-button { min-height: 46px; margin-top: 2px; font-size: 14px; }
+.pix-loading { font-size: 13px; color: var(--muted-foreground); padding: 18px 0; }
+.pix-charge, .pix-result { display: grid; gap: 9px; justify-items: center; text-align: center; }
+.pix-result { padding: 8px 0 2px; }
+.pix-result > svg { color: var(--cyan-light); }
+.pix-result.muted > svg { color: var(--muted-foreground); }
+.pix-result strong { font-size: 22px; line-height: 1.2; }
+.pix-result > span { font-size: 13px; line-height: 1.4; color: var(--muted-foreground); }
+.pix-status-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan-light) !important; background: var(--glow-cyan); border: 1px solid var(--platform-edge); }
+.pix-charge-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.pix-charge-top span { display: block; font-size: 10px; letter-spacing: .08em; color: var(--cyan-light); }
+.pix-charge-top strong { font-size: 22px; line-height: 1.15; }
+.pix-timer { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--secondary); font: 700 14px/1 'Outfit', sans-serif; font-variant-numeric: tabular-nums; }
+.pix-qr { padding: 8px; border-radius: 14px; background: #fff; line-height: 0; }
+.pix-qr svg { width: min(156px, 26dvh); height: min(156px, 26dvh); }
+.platform-dialog input.pix-code { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--secondary); font: 500 12px/1 ui-monospace, monospace; text-overflow: ellipsis; }
+.pix-waiting { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.pix-id { font-size: 11px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.pix-spin { animation: pix-spin 1.4s linear infinite; }
+@keyframes pix-spin { to { transform: rotate(360deg); } }
+.platform-dialog:has(.pix-charge) .platform-banner-image, .platform-dialog:has(.pix-charge) .wallet-mode,
+.platform-dialog:has(.pix-result) .platform-banner-image { display: none; }
+
+.board-fx { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; will-change: transform; }
+.placed-ring { fill: var(--foreground); fill-opacity: .35; stroke: var(--foreground); stroke-width: 2; animation: placed-ring .4s ease-out both; }
+@keyframes placed-ring { to { fill-opacity: 0; stroke-opacity: 0; } }

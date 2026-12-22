@@ -88,6 +88,11 @@ export const Gem = memo(function Gem({
     </g>
   );
 });
+/** Outline drawn over a cell to show where a dragged piece would land. */
+export const GemRing = memo(function GemRing({ cell, className }: { cell: Hex; className: string }) {
+  const { x, y } = position(cell);
+  return <path d={FACE_PATH} transform={`translate(${x} ${y})`} className={className} />;
+});
 export const PieceArt = memo(function PieceArt({ piece, angle = 0 }: { piece: Piece; angle?: number }) {
   const id = useId().replaceAll(":", "");
   const radians = (angle * Math.PI) / 180;
