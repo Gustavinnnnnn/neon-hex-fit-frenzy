@@ -48,7 +48,13 @@ begin
  if remaining is null then raise exception 'Saldo virtual insuficiente'; end if;
  insert into public.wallet_transactions(user_id,request_id,direction,amount,balance_after) values(caller,request_id,direction,amount,remaining);
  return remaining;
-end $$;
+end $;
+
+-- Remove the legacy two-argument RPC; otherwise it would remain callable
+-- and bypass the DEMO account suspension/expiration checks above.
+drop function if exists public.hexa_demo_transfer(integer,text);
+revoke all on function public.hexa_demo_transfer(integer,text,uuid) from public, anon;
+grant execute on function public.hexa_demo_transfer(integer,text,uuid) to authenticated;
 
 create or replace function public.hexa_record_game(session_id uuid,game_mode text,demonstration integer,game_score integer,game_rounds integer,game_status text)
 returns void language plpgsql security definer set search_path=public as $$
