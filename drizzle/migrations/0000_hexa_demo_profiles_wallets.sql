@@ -1,0 +1,14 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT 'Jogador', tutorial_seen boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.profiles TO authenticated; GRANT UPDATE(display_name, tutorial_seen) ON public.profiles TO authenticated; GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (id = (select auth.uid()));
+CREATE POLICY profiles_update ON public.profiles FOR UPDATE TO authenticated USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));
+CREATE TABLE public.demo_wallets (user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE, credits integer NOT NULL DEFAULT 1000 CHECK (credits >= 0));
+GRANT SELECT ON public.demo_wallets TO authenticated; GRANT ALL ON public.demo_wallets TO service_role;
+ALTER TABLE public.demo_wallets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY wallets_read ON public.demo_wallets FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE FUNCTION public.hexa_create_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles(id, display_name) VALUES (new.id, left(coalesce(nullif(new.raw_user_meta_data->>'display_name',''), nullif(new.raw_user_meta_data->>'full_name',''), 'Jogador'),80)); INSERT INTO public.demo_wallets(user_id) VALUES(new.id); RETURN new; END; $$;
+REVOKE ALL ON FUNCTION public.hexa_create_profile() FROM public, anon, authenticated;
+CREATE TRIGGER hexa_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.hexa_create_profile();
+CREATE FUNCTION public.hexa_demo_transfer(amount integer, direction text) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ DECLARE remaining integer; caller uuid := auth.uid(); BEGIN IF caller IS NULL THEN RAISE EXCEPTION 'Entre na conta para continuar'; END IF; IF amount IS NULL OR amount < 1 OR amount > 10000 OR direction IS NULL OR direction NOT IN ('deposit','withdraw') THEN RAISE EXCEPTION 'Informe de 1 a 10000 créditos'; END IF; UPDATE public.demo_wallets SET credits = credits + CASE WHEN direction = 'deposit' THEN amount ELSE -amount END WHERE user_id = caller AND (direction = 'deposit' OR credits >= amount) RETURNING credits INTO remaining; IF remaining IS NULL THEN RAISE EXCEPTION 'Saldo virtual insuficiente'; END IF; RETURN remaining; END; $$;
+REVOKE ALL ON FUNCTION public.hexa_demo_transfer(integer,text) FROM public, anon; GRANT EXECUTE ON FUNCTION public.hexa_demo_transfer(integer,text) TO authenticated;

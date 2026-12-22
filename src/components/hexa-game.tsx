@@ -102,8 +102,16 @@ const DEMO: Board = {
   "2,2": "blue",
 };
 
-export default function HexaGame() {
+export default function HexaGame({
+  startMode,
+  onHome,
+}: { startMode?: "game" | "tutorial"; onHome?: () => void } = {}) {
   const [screen, setScreen] = useState<Screen>("home");
+  const autoStarted = useRef(false);
+  function goHome() {
+    if (onHome) onHome();
+    else setScreen("home");
+  }
   const [tutorialInvite, setTutorialInvite] = useState(false);
   const [training, setTraining] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
@@ -119,6 +127,13 @@ export default function HexaGame() {
   const [ended, setEnded] = useState(false);
   const [shapeOffset, setShapeOffset] = useState(0);
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (ready && startMode && !autoStarted.current) {
+      autoStarted.current = true;
+      start(startMode === "tutorial");
+    }
+  }, [ready, startMode]);
+
   const [board, setBoard] = useState<Board>({});
   const [pieces, setPieces] = useState<(Piece | null)[]>([]);
   const [score, setScore] = useState(0),
@@ -241,7 +256,7 @@ export default function HexaGame() {
     setTutorialDone(false);
     setTutorialInvite(false);
     setDemo(null);
-    setSceneOffset(0);
+    if (asTutorial) setSceneOffset(0);
     setShapeOffset(asTutorial ? 0 : Math.floor(Math.random() * LAYOUTS.length));
     setBoard(setup?.board ?? {});
     setPieces(setup?.pieces ?? generatePieces(1));
@@ -415,7 +430,7 @@ export default function HexaGame() {
           <button
             className="brand-button"
             aria-label="Voltar ao início"
-            onClick={() => (screen === "game" ? setPaused(true) : setScreen("home"))}
+            onClick={() => (screen === "game" ? setPaused(true) : goHome())}
           >
             <Brand />
           </button>
@@ -751,7 +766,7 @@ export default function HexaGame() {
             className="quiet-button"
             onClick={() => {
               setPaused(false);
-              setScreen("home");
+              goHome();
             }}
           >
             <Home size={16} /> Voltar ao início
@@ -860,7 +875,7 @@ export default function HexaGame() {
       <Dialog
         open={screen === "over"}
         onOpenChange={(open) => {
-          if (!open) setScreen("home");
+          if (!open) goHome();
         }}
       >
         <DialogContent className={`neon-dialog end-dialog ${newBest ? "new-record" : ""}`}>
@@ -916,7 +931,7 @@ export default function HexaGame() {
         onOpenChange={(open) => {
           if (!open) {
             setTutorialDone(false);
-            setScreen("home");
+            goHome();
             setTraining(false);
           }
         }}
@@ -935,7 +950,7 @@ export default function HexaGame() {
             onClick={() => {
               setTutorialDone(false);
               setTraining(false);
-              setScreen("home");
+              goHome();
             }}
           >
             VOLTAR AO INÍCIO <ArrowRight size={18} />

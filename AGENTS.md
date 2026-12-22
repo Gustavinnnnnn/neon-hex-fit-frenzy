@@ -33,3 +33,7 @@ use the editor.
 - Keep hex geometry and scoring in a pure client-safe engine with unit tests; use axial coordinates so all three line axes are correct.
 - Render the game with SVG and Pointer Events; share geometry between rendering and hit testing to prevent touch placement drift.
 - Store the personal best and preferences locally as explicitly requested; this offline single-player game requires no remote service.
+
+## Platform architecture
+- Keep game geometry local and pure; protect platform accounts and virtual wallets with Lovable Cloud auth and owner-scoped RLS because multiplayer account data must persist privately.
+- Treat the platform as a virtual-credit demonstration, never real-money payment processing; wallet mutations are authenticated atomic SQL operations and game sessions never debit or award credits.

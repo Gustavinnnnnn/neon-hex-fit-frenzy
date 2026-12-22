@@ -19,8 +19,10 @@
 - [x] Verificar visual e encaixe por toque (Mosaico e Estrela testados; Pirâmide e Diamante cobertos pelos testes de regras).
 
 ## Plataforma
-- [ ] Preparar e verificar tutorial opcional com demonstração e rodada guiada sem aposta.
-- [ ] Criar login e cadastro — aguarda confirmação sobre dados de perfil.
-- [ ] Criar tela central com saldo e valor de aposta — aguarda definição de dinheiro real ou créditos virtuais.
-- [ ] Criar Saque, Depósito, Perfil e Indique — aguarda definição de operação e perfil.
-- [ ] Conectar oferta do tutorial ao primeiro acesso — aguarda cadastro.
+- [x] Preparar e verificar tutorial opcional com demonstração e rodada guiada sem aposta.
+- [ ] Criar e verificar login, cadastro e perfis pessoais.
+- [ ] Criar e verificar tela central com saldo virtual e valor de demonstração.
+- [ ] Criar e verificar Saque e Depósito simulados, Perfil e Indique.
+- [ ] Conectar e verificar oferta do tutorial ao primeiro acesso.
+
+- [ ] Verificar partidas demonstrativas sem débito ou prêmio, conforme confirmado.

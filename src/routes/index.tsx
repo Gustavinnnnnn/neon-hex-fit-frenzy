@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import HexaGame from "@/components/hexa-game";
+import AuthScreen from "@/components/hexa-auth";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -18,5 +18,5 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: HexaGame,
+  component: AuthScreen,
 });
