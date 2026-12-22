@@ -26,6 +26,7 @@ import {
   Zap,
   Waves,
   Sun,
+  Hand,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Brand, Gem, HexDefs, PieceArt } from "@/components/hexa-art";
@@ -52,6 +53,7 @@ import {
 import beachScene from "@/assets/hexa-beach.asset.json";
 import sunsetScene from "@/assets/hexa-sunset.asset.json";
 import lagoonScene from "@/assets/hexa-lagoon.asset.json";
+import { TUTORIAL_TARGETS, isTutorialTarget, tutorialSetup } from "@/lib/hexa-tutorial";
 const SCENES = [
   { url: beachScene.url, name: "Praia tropical" },
   { url: sunsetScene.url, name: "Pôr do sol" },
@@ -102,6 +104,16 @@ const DEMO: Board = {
 
 export default function HexaGame() {
   const [screen, setScreen] = useState<Screen>("home");
+  const [tutorialInvite, setTutorialInvite] = useState(false);
+  const [training, setTraining] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [tutorialDone, setTutorialDone] = useState(false);
+  const [demo, setDemo] = useState<{
+    startX: number;
+    startY: number;
+    endX: number;
+    endY: number;
+  } | null>(null);
   const [sceneOffset, setSceneOffset] = useState(0);
   const [dynamicScenes, setDynamicScenes] = useState(true);
   const [ended, setEnded] = useState(false);
@@ -219,13 +231,20 @@ export default function HexaGame() {
       /* Audio is optional on unsupported browsers. */
     }
   }
-  function start() {
+  function start(asTutorial = false) {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setEnded(false);
-    setShapeOffset(Math.floor(Math.random() * LAYOUTS.length));
-    setBoard({});
-    setPieces(generatePieces(1));
+    const setup = asTutorial ? tutorialSetup() : null;
+    setTraining(asTutorial);
+    setTutorialStep(0);
+    setTutorialDone(false);
+    setTutorialInvite(false);
+    setDemo(null);
+    setSceneOffset(0);
+    setShapeOffset(asTutorial ? 0 : Math.floor(Math.random() * LAYOUTS.length));
+    setBoard(setup?.board ?? {});
+    setPieces(setup?.pieces ?? generatePieces(1));
     setRound(1);
     setScore(0);
     setDisplayScore(0);
@@ -243,6 +262,11 @@ export default function HexaGame() {
   }
   function commit(piece: Piece, index: number, at: Hex) {
     if (ended || paused || settings || help || screen !== "game") return;
+    if (training && !isTutorialTarget(tutorialStep, index, at)) {
+      setMessage("Use a peça e o espaço destacados no tutorial");
+      later(() => setMessage(""), 1500);
+      return;
+    }
     const result = place(board, piece, at, streak, layout);
     if (!result) {
       setMessage("Esse espaço não está livre");
@@ -260,7 +284,7 @@ export default function HexaGame() {
       setMessage(`Fase ${stage + 1} · ${nextLayout.name}`);
       later(() => setMessage(""), 2200);
     }
-    setBest((b) => Math.max(b, nextScore));
+    if (!training) setBest((b) => Math.max(b, nextScore));
     setStreak(result.streak);
     setPlaced(targets(piece, at).map(key));
     later(() => setPlaced([]), 450);
@@ -275,17 +299,39 @@ export default function HexaGame() {
     burstTimer.current = setTimeout(() => setBurst(null), 1200);
     timers.current.push(burstTimer.current);
     let nextPieces = pieces.map((p, i) => (i === index ? null : p));
-    if (nextPieces.every((p) => p === null)) {
+    if (training) {
+      setDemo(null);
+      setTutorialStep((step) => step + 1);
+      if (nextPieces.every((p) => p === null)) {
+        setEnded(true);
+        later(() => setTutorialDone(true), 1200);
+      }
+    } else if (nextPieces.every((p) => p === null)) {
       nextPieces = generatePieces(round + 1);
       setRound((r) => r + 1);
     }
     setPieces(nextPieces);
     setSelected(null);
     setHover(null);
-    if (!hasMoves(nextBoard, nextPieces, nextLayout)) {
+    if (!training && !hasMoves(nextBoard, nextPieces, nextLayout)) {
       setEnded(true);
       later(() => setScreen("over"), 1000);
     }
+  }
+  function showDemo() {
+    const target = TUTORIAL_TARGETS[tutorialStep];
+    const matrix = boardGroupRef.current?.getScreenCTM();
+    const slot = document.querySelector(`[data-testid="piece-${tutorialStep}"]`);
+    if (!target || !matrix || !slot) return;
+    const start = slot.getBoundingClientRect();
+    const p = position(target);
+    const end = new DOMPoint(p.x, p.y).matrixTransform(matrix);
+    setDemo({
+      startX: start.x + start.width / 2,
+      startY: start.y + start.height / 2,
+      endX: end.x,
+      endY: end.y,
+    });
   }
   function point(x: number, y: number): Hex | null {
     const svg = svgRef.current,
@@ -339,7 +385,7 @@ export default function HexaGame() {
   const active = selected !== null ? pieces[selected] : null;
   const valid = Boolean(active && hover && canPlace(board, active, hover, layout));
   const preview = new Set(active && hover ? targets(active, hover).map(key) : []);
-  const newBest = score > initialBest && score > 0;
+  const newBest = !training && score > initialBest && score > 0;
   const sceneIndex =
     ((dynamicScenes && screen !== "home" ? round - 1 : 0) + sceneOffset) % SCENES.length;
   const scene = SCENES[sceneIndex] ?? SCENES[0]!;
@@ -427,7 +473,7 @@ export default function HexaGame() {
               </svg>
             </div>
             <div className="home-bottom">
-              <button className="play-button" onClick={start} disabled={!ready}>
+              <button className="play-button" onClick={() => start()} disabled={!ready}>
                 <Play size={20} fill="currentColor" />
                 <span>JOGAR</span>
                 <ArrowRight size={20} />
@@ -440,26 +486,57 @@ export default function HexaGame() {
               <button className="how-button" onClick={() => setHelp(true)}>
                 <Info size={14} /> Como jogar <ChevronRight size={14} />
               </button>
+              <button
+                className="how-button"
+                onClick={() => setTutorialInvite(true)}
+                disabled={!ready}
+              >
+                <Hand size={16} /> Tutorial guiado <ChevronRight size={14} />
+              </button>
             </div>
           </div>
         ) : (
           <>
-            <div className="score-section">
-              <span className="eyebrow">PONTOS</span>
-              <div className="score-value" data-testid="score">
-                {format(displayScore)}
-              </div>
-              <div className="score-subtitle record-active">
-                {newBest && (
-                  <>
-                    <Crown size={14} /> Recorde ·
-                  </>
+            {training ? (
+              <div className="tutorial-bubble" role="status">
+                <span>TUTORIAL · {Math.min(tutorialStep + 1, 3)} DE 3 · SEM APOSTA</span>
+                <strong>
+                  {tutorialStep === 0
+                    ? "Vamos encaixar sua primeira peça!"
+                    : tutorialStep === 1
+                      ? "Boa! Agora encaixe a segunda peça."
+                      : tutorialStep === 2
+                        ? "Complete a linha com a última peça."
+                        : "Você completou uma linha!"}
+                </strong>
+                <p>
+                  Arraste a peça destacada até o espaço luminoso. Ou toque na peça e depois no
+                  espaço.
+                </p>
+                {tutorialStep < 3 && (
+                  <button onClick={showDemo}>
+                    <Hand size={15} /> Ver demonstração
+                  </button>
                 )}
-                <span data-testid="stage">
-                  Fase {stage} · meta {format(stageTarget(stage))}
-                </span>
               </div>
-            </div>
+            ) : (
+              <div className="score-section">
+                <span className="eyebrow">PONTOS</span>
+                <div className="score-value" data-testid="score">
+                  {format(displayScore)}
+                </div>
+                <div className="score-subtitle record-active">
+                  {newBest && (
+                    <>
+                      <Crown size={14} /> Recorde ·
+                    </>
+                  )}
+                  <span data-testid="stage">
+                    Fase {stage} · meta {format(stageTarget(stage))}
+                  </span>
+                </div>
+              </div>
+            )}
             <div className="board-area">
               <svg
                 ref={svgRef}
@@ -503,7 +580,7 @@ export default function HexaGame() {
                           cell={c}
                           id="board"
                           {...(color ? { color } : {})}
-                          className={`${placed.includes(k) ? "just-placed" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
+                          className={`${placed.includes(k) ? "just-placed" : ""} ${training && TUTORIAL_TARGETS[tutorialStep] && key(TUTORIAL_TARGETS[tutorialStep]!) === k ? "tutorial-target" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
                         />
                         {isPreview && !color && active && (
                           <Gem
@@ -572,14 +649,14 @@ export default function HexaGame() {
                 {pieces.map((piece, i) => (
                   <button
                     key={piece?.id ?? `empty-${i}`}
-                    className={`piece-slot ${selected === i ? "selected" : ""} ${!piece ? "used" : ""} ${drag?.moved && drag.index === i ? "drag-source" : ""}`}
+                    className={`piece-slot ${training && tutorialStep === i ? "tutorial-piece" : ""} ${selected === i ? "selected" : ""} ${!piece ? "used" : ""} ${drag?.moved && drag.index === i ? "drag-source" : ""}`}
                     aria-label={
                       piece
                         ? `Peça ${i + 1}, ${piece.cells.length} hexágonos`
                         : `Peça ${i + 1} utilizada`
                     }
                     data-testid={`piece-${i}`}
-                    disabled={!piece || ended}
+                    disabled={!piece || ended || (training && tutorialStep !== i)}
                     onPointerDown={(e) => piece && begin(e, piece, i)}
                     onPointerMove={move}
                     onPointerUp={release}
@@ -667,7 +744,7 @@ export default function HexaGame() {
           <button className="play-button" onClick={() => setPaused(false)}>
             <Play size={17} fill="currentColor" /> CONTINUAR <ArrowRight size={17} />
           </button>
-          <button className="secondary-button" onClick={start}>
+          <button className="secondary-button" onClick={() => start(training)}>
             <RotateCcw size={17} /> Reiniciar partida
           </button>
           <button
@@ -808,7 +885,7 @@ export default function HexaGame() {
           <div className="end-record">
             <Crown size={16} /> Melhor pontuação <strong>{format(best)}</strong>
           </div>
-          <button className="play-button" onClick={start}>
+          <button className="play-button" onClick={() => start()}>
             <RotateCcw size={18} /> JOGAR NOVAMENTE <ArrowRight size={18} />
           </button>
           <button className="quiet-button" onClick={() => setScreen("home")}>
@@ -816,6 +893,73 @@ export default function HexaGame() {
           </button>
         </DialogContent>
       </Dialog>
+      <Dialog open={tutorialInvite} onOpenChange={setTutorialInvite}>
+        <DialogContent className="neon-dialog">
+          <div className="modal-symbol">
+            <Hand size={30} />
+          </div>
+          <DialogTitle>Quer aprender jogando?</DialogTitle>
+          <DialogDescription>
+            Uma rodada curtinha, com dicas e uma mão mostrando o encaixe. Sem aposta e sem alterar
+            seu recorde.
+          </DialogDescription>
+          <button className="play-button" onClick={() => start(true)}>
+            FAZER TUTORIAL <ArrowRight size={18} />
+          </button>
+          <button className="quiet-button" onClick={() => setTutorialInvite(false)}>
+            Agora não
+          </button>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={tutorialDone}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTutorialDone(false);
+            setScreen("home");
+            setTraining(false);
+          }
+        }}
+      >
+        <DialogContent className="neon-dialog">
+          <div className="modal-symbol">
+            <Check size={30} />
+          </div>
+          <DialogTitle>Você já sabe o básico!</DialogTitle>
+          <DialogDescription>
+            Você encaixou três peças e completou uma linha. Linhas completas liberam espaço e dão
+            pontos; acertos seguidos geram combos.
+          </DialogDescription>
+          <button
+            className="play-button"
+            onClick={() => {
+              setTutorialDone(false);
+              setTraining(false);
+              setScreen("home");
+            }}
+          >
+            VOLTAR AO INÍCIO <ArrowRight size={18} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      {demo && (
+        <div
+          className="tutorial-hand"
+          aria-hidden="true"
+          onAnimationEnd={() => setDemo(null)}
+          style={
+            {
+              "--start-x": `${demo.startX - 24}px`,
+              "--start-y": `${demo.startY - 24}px`,
+              "--end-x": `${demo.endX - 24}px`,
+              "--end-y": `${demo.endY - 24}px`,
+            } as CSSProperties
+          }
+        >
+          <PieceArt piece={{ id: -1, color: "cyan", cells: [{ q: 0, r: 0 }] }} angle={angle} />
+          <Hand size={36} />
+        </div>
+      )}
     </main>
   );
 }

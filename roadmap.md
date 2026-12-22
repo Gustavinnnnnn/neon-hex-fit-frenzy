@@ -17,3 +17,10 @@
 ## Formatos do tabuleiro
 - [x] Trocar a colmeia por formatos variados (Mosaico, Estrela, Pirâmide, Diamante) que mudam a cada fase, com ângulo novo a cada rodada.
 - [x] Verificar visual e encaixe por toque (Mosaico e Estrela testados; Pirâmide e Diamante cobertos pelos testes de regras).
+
+## Plataforma
+- [ ] Preparar e verificar tutorial opcional com demonstração e rodada guiada sem aposta.
+- [ ] Criar login e cadastro — aguarda confirmação sobre dados de perfil.
+- [ ] Criar tela central com saldo e valor de aposta — aguarda definição de dinheiro real ou créditos virtuais.
+- [ ] Criar Saque, Depósito, Perfil e Indique — aguarda definição de operação e perfil.
+- [ ] Conectar oferta do tutorial ao primeiro acesso — aguarda cadastro.
