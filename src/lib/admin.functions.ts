@@ -24,7 +24,10 @@ export const createTeamAccount = createServerFn({method:'POST'}).middleware([req
  const created=await supabaseAdmin.auth.admin.createUser({email:data.email,password:data.password,email_confirm:true,user_metadata:{display_name:data.name}});
  if(created.error || !created.data.user) throw new Error('Não foi possível criar. O e-mail pode já existir ou a senha ser fraca.');
  const result=await context.supabase.rpc('hexa_admin_action',{action_name:'team',payload:{user_id:created.data.user.id,role:data.role,permissions:data.permissions}});
- if(result.error) throw new Error('Conta criada sem permissões. Localize o usuário para atribuir o acesso.');
+ if(result.error) {
+  await supabaseAdmin.auth.admin.deleteUser(created.data.user.id).catch(() => ({ error: new Error('cleanup failed') }));
+  throw new Error('Não foi possível atribuir as permissões. A criação da conta foi revertida quando possível.');
+ }
  return {ok:true};
 });
 export const runSystemCheck = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
