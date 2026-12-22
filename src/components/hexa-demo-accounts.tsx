@@ -2,7 +2,7 @@ import './hexa-demo-accounts.css';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Activity, Ban, CheckCircle2, Clock3, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, Wallet } from 'lucide-react';
+import { Activity, Ban, CheckCircle2, Clock3, KeyRound, Plus, ShieldAlert, Trash2, Wallet } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { createDemoAccount, getDemoAccounts, manageDemoAccount } from '@/lib/demo-account.functions';
 
