@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
-import { updateProfile, transferDemo } from "@/lib/platform.functions";
+import { updateProfile } from "@/lib/platform.functions";
 import { Brand, Gem, HexDefs } from "./hexa-art";
 import { LAYOUTS, layoutBounds } from "@/lib/hexa-engine";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
@@ -41,15 +41,12 @@ export default function Platform() {
   const qc = useQueryClient(),
     navigate = useNavigate();
   const [panel, setPanel] = useState<"deposit" | "withdraw" | "profile" | "invite" | "support" | null>(null);
-  const [amount, setAmount] = useState("50"),
-    [bet, setBet] = useState("10"),
+  const [bet, setBet] = useState("10"),
     [name, setName] = useState(data.profile.display_name),
     [note, setNote] = useState("");
   const [invite, setInvite] = useState(!data.profile.tutorial_seen),
     [signingOut, setSigningOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
-  const [mode, setMode] = useState<"pix" | "demo">("pix");
-  const requestId = useRef<string | null>(null);
   const referralFn = useServerFn(claimReferral);
   const referral = useMutation({mutationFn:referralFn,onSuccess:()=>qc.invalidateQueries({queryKey:["platform",userId]})});
   useEffect(()=>{ const value=sessionStorage.getItem("hexa-referrer");if(value){sessionStorage.removeItem("hexa-referrer");referral.mutate({data:{referrer:value}});}},[]);
@@ -71,23 +68,13 @@ export default function Platform() {
       setNote("Selecione e copie o endereço do convite abaixo.");
     }
   }
-  const saveFn = useServerFn(updateProfile),
-    transferFn = useServerFn(transferDemo);
+  const saveFn = useServerFn(updateProfile);
   const save = useMutation({
     mutationFn: saveFn,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["platform", userId] }),
   });
-  const transfer = useMutation({
-    mutationFn: transferFn,
-    onSuccess: (result) => {
-      if (result.ok) {
-        setNote("Simulação concluída. Nenhum dinheiro foi movimentado.");
-        void qc.invalidateQueries({ queryKey: ["platform", userId] });
-      } else setNote(result.error);
-    },
-  });
   const n = Number(bet),
-    betValid = Number.isSafeInteger(n) && n > 0 && n <= data.credits;
+    betValid = Number.isSafeInteger(n) && n > 0 && n * 100 <= data.balance_cents;
   async function choice(tutorial: boolean) {
     try {
       await save.mutateAsync({
@@ -111,18 +98,8 @@ export default function Platform() {
     }
     await navigate({ to: "/auth", replace: true });
   }
-  function submitTransfer(e: FormEvent) {
-    e.preventDefault();
-    setNote("");
-    if (panel === "deposit" || panel === "withdraw") {
-      requestId.current ??= crypto.randomUUID();
-      transfer.mutate({ data: { amount: Number(amount), direction: panel, request_id: requestId.current } });
-    }
-  }
   const open = (p: typeof panel) => {
     setNote("");
-    requestId.current = null;
-    transfer.reset();
     save.reset();
     setPanel(p);
   };
@@ -147,7 +124,6 @@ export default function Platform() {
             <div>
               <small>SALDO</small>
               <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
-              <em data-testid="demo-balance">{data.credits.toLocaleString("pt-BR")} créditos demo</em>
             </div>
           </div>
           <button className="platform-home-avatar" aria-label="Abrir perfil" onClick={() => open("profile")}>{data.profile.display_name.trim().slice(0,1).toUpperCase()}</button>
@@ -155,24 +131,23 @@ export default function Platform() {
         <section className="platform-game-card platform-home-card">
           <div className="platform-home-hero">
             <PlatformBanner slot="play" {...(banner("play") ? {banner:banner("play")!}: {})}/>
-            <span className="platform-demo-live"><i/> MODO DEMONSTRAÇÃO</span>
           </div>
           <div className="platform-bet platform-home-bet">
-            <label htmlFor="demo-bet">VALOR DE ENTRADA</label>
+            <label htmlFor="real-bet">VALOR DE ENTRADA</label>
             <div className="bet-shortcuts platform-home-amounts">
               {[5, 10, 20, 30, 50, 100].map((v) => (
-                <button type="button" key={v} disabled={v > data.credits} className={n === v ? "active" : ""} onClick={() => setBet(String(v))}>R$ {v}</button>
+                <button type="button" key={v} disabled={v * 100 > data.balance_cents} className={n === v ? "active" : ""} onClick={() => setBet(String(v))}>R$ {v}</button>
               ))}
             </div>
             <div className="platform-input platform-home-input">
               <span>R$</span>
-              <input id="demo-bet" type="number" inputMode="numeric" min={1} max={data.credits} value={bet} onChange={(e) => setBet(e.target.value)}/>
+              <input id="real-bet" type="number" inputMode="numeric" min={1} max={Math.floor(data.balance_cents / 100)} value={bet} onChange={(e) => setBet(e.target.value)}/>
             </div>
           </div>
           <div className="platform-home-reward">
             <span>Saldo disponível</span>
-            <strong>{data.credits.toLocaleString("pt-BR")} créditos</strong>
-            <small>Disponíveis para partidas demonstrativas. Não possuem valor em dinheiro.</small>
+            <strong>{formatBRL(data.balance_cents)}</strong>
+            <small>Saldo real disponível na sua carteira Pix.</small>
           </div>
           {betValid ? (
             <Link className="play-button platform-home-cta" to="/jogo" search={{ mode: "game", amount: n }}>
@@ -187,7 +162,6 @@ export default function Platform() {
           <button onClick={() => open("invite")}><Users/><span>Indicar</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
-        <small className="platform-footer-note">Carteira Pix · Partidas em demonstração</small>
       </div>
       <Dialog open={invite} onOpenChange={setInvite}>
         <DialogContent className="neon-dialog platform-dialog">
@@ -226,35 +200,27 @@ export default function Platform() {
           </div>
           <DialogTitle className="platform-dialog-title">
             {panel === "deposit"
-              ? mode === "pix" ? "Depositar por Pix" : "Depósito simulado"
+              ? "Depositar por Pix"
               : panel === "withdraw"
-                ? mode === "pix" ? "Sacar por Pix" : "Saque simulado"
+                ? "Sacar por Pix"
                 : panel === "profile"
                   ? "Seu perfil neon"
                   : panel === "support" ? "Central de suporte" : "Convide para jogar"}
           </DialogTitle>
           <DialogDescription className="platform-dialog-description">
             {panel === "deposit" || panel === "withdraw"
-              ? mode === "demo"
-                ? "Apenas créditos de demonstração, separados do seu saldo em reais."
-                : panel === "deposit"
-                  ? "Pague com o QR Code ou o código copia e cola. O saldo entra assim que o Pix é confirmado."
-                  : "Receba na sua chave Pix. Cada pedido passa por análise antes do envio."
+              ? panel === "deposit"
+                ? "Pague com o QR Code ou o código copia e cola. O saldo entra assim que o Pix é confirmado."
+                : "Receba na sua chave Pix. Cada pedido passa por análise antes do envio."
               : panel === "profile"
                 ? "Seu espaço, do seu jeito."
                 : panel === "support" ? "Converse com a equipe e acompanhe suas respostas." : "Compartilhe o jogo com amigos. Não há bônus financeiro por indicação."}
           </DialogDescription>
           {(panel === "deposit" || panel === "withdraw" || panel === "invite") && <PlatformBanner slot={panel} {...(banner(panel) ? {banner:banner(panel)!}: {})}/>}
           {panel === "support" && <Suspense fallback={<p>Carregando atendimento...</p>}><HexaSupport userId={userId}/></Suspense>}
-          {(panel === "deposit" || panel === "withdraw") && (
-            <div className="wallet-mode" role="group" aria-label="Tipo de saldo">
-              <button type="button" className={mode === "pix" ? "active" : ""} aria-pressed={mode === "pix"} onClick={() => { setNote(""); setMode("pix"); }}>Pix · R$</button>
-              <button type="button" className={mode === "demo" ? "active" : ""} aria-pressed={mode === "demo"} onClick={() => { setNote(""); setMode("demo"); }}>Demonstração</button>
-            </div>
-          )}
-          {mode === "pix" && panel === "deposit" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixDeposit userId={userId} /></Suspense>}
-          {mode === "pix" && panel === "withdraw" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixWithdraw userId={userId} /></Suspense>}
-          {mode === "demo" && (panel === "deposit" || panel === "withdraw") && (
+          {panel === "deposit" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixDeposit userId={userId} /></Suspense>}
+          {panel === "withdraw" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixWithdraw userId={userId} /></Suspense>}
+          {false && (panel === "deposit" || panel === "withdraw") && (
             <form onSubmit={submitTransfer}>
               <div className="panel-balance"><span>CRÉDITOS DE DEMONSTRAÇÃO</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
               <label className="platform-form-label">
@@ -341,11 +307,7 @@ export default function Platform() {
               <button className="quiet-button" onClick={() => void shareInvite(true)}><Copy size={18} /> Copiar link</button>
             </>
           )}
-          {(note || transfer.isError) && (
-            <p className="platform-notice" role="status">
-              {note || "Não foi possível concluir a simulação. Tente novamente."}
-            </p>
-          )}
+          {note && <p className="platform-notice" role="status">{note}</p>}
         </DialogContent>
       </Dialog>
     </main>
