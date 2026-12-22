@@ -171,8 +171,8 @@ export default function Platform() {
           </div>
           <div className="platform-home-reward">
             <span>Saldo disponível</span>
-            <strong>{data.credits.toLocaleString("pt-BR")} créditos de demonstração</strong>
-            <small>As partidas nesta versão são demonstrativas e não pagam prêmios.</small>
+            <strong>{data.credits.toLocaleString("pt-BR")} créditos</strong>
+            <small>Disponíveis para partidas demonstrativas. Não possuem valor em dinheiro.</small>
           </div>
           {betValid ? (
             <Link className="play-button platform-home-cta" to="/jogo" search={{ mode: "game", amount: n }}>
