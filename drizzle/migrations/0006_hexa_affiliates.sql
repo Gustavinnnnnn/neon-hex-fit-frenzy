@@ -125,7 +125,7 @@ begin
  if not exists(select 1 from public.affiliate_accounts where user_id=v_user and status='active') then raise exception 'Conta de afiliado não está ativa'; end if;
  if p_amount is null or p_amount<1000 or p_key_type not in ('cpf','cnpj','email','phone','random') or length(trim(coalesce(p_key,''))) not between 3 and 140 then raise exception 'Dados de saque inválidos'; end if;
  select coalesce(sum(greatest(commission_cents - (commission_cents*refunded_cents/nullif(deposit_amount_cents,0)),0)),0) into v_available from public.affiliate_commissions where affiliate_id=v_user and status='available';
- if v_available<p_amount then raise exception 'Saldo de comissão insuficiente'; end if;
+ if v_available<p_amount then raise exception 'Saldo de comissão insuficiente'; end if;\n if v_available<>p_amount then raise exception 'Solicite o saldo total disponível em uma única solicitação'; end if;\n if exists(select 1 from public.affiliate_payout_requests where affiliate_id=v_user and status='requested') then raise exception 'Você já possui um pagamento em análise'; end if;
  update public.affiliate_commissions set status='requested' where affiliate_id=v_user and status='available';
  insert into public.affiliate_payout_requests(affiliate_id,amount_cents,pix_key,pix_key_type) values(v_user,p_amount,trim(p_key),p_key_type) returning id into v_id;
  return v_id;
