@@ -24,7 +24,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
 import { updateProfile } from "@/lib/platform.functions";
-import { Brand, Gem, HexDefs } from "./hexa-art";
+import { Brand } from "./hexa-art";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import PlatformBanner from "./platform-banner";
 import HexaSupport from "./hexa-support";
