@@ -48,7 +48,7 @@ begin
  if remaining is null then raise exception 'Saldo virtual insuficiente'; end if;
  insert into public.wallet_transactions(user_id,request_id,direction,amount,balance_after) values(caller,request_id,direction,amount,remaining);
  return remaining;
-end $;
+end $$;
 
 -- Remove the legacy two-argument RPC; otherwise it would remain callable
 -- and bypass the DEMO account suspension/expiration checks above.
