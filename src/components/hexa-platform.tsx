@@ -12,13 +12,10 @@ import {
   Hand,
   LogOut,
   Play,
-  Sparkles,
   UserRound,
   Users,
   Share2,
   ShieldCheck,
-  Waves,
-  X,
   Headphones,
   Wallet,
   Zap,
@@ -29,7 +26,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
 import { updateProfile } from "@/lib/platform.functions";
 import { Brand, Gem, HexDefs } from "./hexa-art";
-import { LAYOUTS, layoutBounds } from "@/lib/hexa-engine";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import PlatformBanner from "./platform-banner";
 import HexaSupport from "./hexa-support";
@@ -39,8 +35,6 @@ import { claimReferral } from "@/lib/platform.functions";
 import beach from "@/assets/hexa-beach.asset.json";
 import "./hexa-home-reference.css";
 const api = getRouteApi("/_authenticated/plataforma");
-const layout = LAYOUTS[0]!;
-const bounds = layoutBounds(layout.cells, 90);
 export default function Platform() {
   const { userId } = api.useRouteContext();
   const { data } = useSuspenseQuery(platformQuery(userId));
@@ -153,13 +147,13 @@ export default function Platform() {
               <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
-          <button className="play-button platform-home-cta" disabled aria-label="Jogar">JOGAR AGORA</button>
+          <button className="play-button platform-home-cta" disabled aria-label="Jogar"><Play fill="currentColor" aria-hidden="true" /> JOGAR AGORA <ArrowRight aria-hidden="true" /></button>
         </section>
         <section className="hexa-promo-grid" aria-label="Destaques">
           <Link className="hexa-promo-card hexa-promo-bonus" to="/jogo" search={{ mode: "tutorial" }}>
             <span className="hexa-promo-art"><Gem aria-hidden="true" /></span>
             <span className="hexa-promo-copy">
-              <strong>BÔNUS<br />EXCLUSIVO</strong>
+              <strong>DESAFIO<br />EXCLUSIVO</strong>
               <i />
               <small>Descubra novos desafios!</small>
             </span>
