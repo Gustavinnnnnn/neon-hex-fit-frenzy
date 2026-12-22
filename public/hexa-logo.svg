@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">HEXA WIN</title>
+<defs>
+  <linearGradient id="edge" x1="12" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#a4ff78"/><stop offset=".45" stop-color="#39f51b"/><stop offset="1" stop-color="#00c853"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<path d="M64 6 113 34v60l-49 28L15 94V34Z" fill="#031009" stroke="url(#edge)" stroke-width="7" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="M43 34v60M85 34v60M43 64h42" fill="none" stroke="#f4fff3" stroke-width="12" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M10 44 5 41M118 85l5 3" stroke="#9dff7a" stroke-width="4" stroke-linecap="round"/>
+</svg>
