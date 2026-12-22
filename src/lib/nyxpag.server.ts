@@ -44,13 +44,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     signal: init.signal ?? AbortSignal.timeout(15_000),
     cache: 'no-store',
   });
-  const body = await response.json().catch(() => null) as
-    | { error?: { code?: string; message?: string } }
-    | T
-    | null;
+  const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const error = body && typeof body === 'object' && 'error' in body ? body.error : undefined;
+    const error = (body as { error?: { code?: string; message?: string } } | null)?.error;
     throw new NyxPagError(
       error?.message ?? 'A NyxPag não conseguiu concluir a operação.',
       response.status,
