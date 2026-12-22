@@ -220,42 +220,6 @@ export default function Platform() {
           {panel === "support" && <Suspense fallback={<p>Carregando atendimento...</p>}><HexaSupport userId={userId}/></Suspense>}
           {panel === "deposit" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixDeposit userId={userId} /></Suspense>}
           {panel === "withdraw" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixWithdraw userId={userId} /></Suspense>}
-          {false && (panel === "deposit" || panel === "withdraw") && (
-            <form onSubmit={submitTransfer}>
-              <div className="panel-balance"><span>CRÉDITOS DE DEMONSTRAÇÃO</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
-              <label className="platform-form-label">
-                Quantidade de créditos
-                <div className="platform-input">
-                  <Coins size={18} />
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    required
-                    min={1}
-                    max={panel === "withdraw" ? Math.min(10000, data.credits) : 10000}
-                    value={amount}
-                    onChange={(e) => {requestId.current=null;setAmount(e.target.value);}}
-                  />
-                  <span>créditos</span>
-                </div>
-              </label>
-              <div className="panel-shortcuts">
-                {[50, 100, 500].map((value) => <button type="button" key={value} className={Number(amount) === value ? "active" : ""} disabled={panel === "withdraw" && value > data.credits} onClick={() => {requestId.current=null;setAmount(String(value));}}>{value.toLocaleString("pt-BR")}</button>)}
-              </div>
-              <small>De 1 a 10.000 créditos por simulação.</small>
-              <button
-                className="play-button"
-                disabled={
-                  transfer.isPending ||
-                  Number(amount) < 1 ||
-                  (panel === "withdraw" && Number(amount) > data.credits)
-                }
-              >
-                {transfer.isPending ? "AGUARDE..." : "CONFIRMAR SIMULAÇÃO"}
-                <ArrowRight size={18} />
-              </button>
-            </form>
-          )}
           {panel === "profile" && (
             <>
               <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> {data.email || "Conta pessoal"}</span></div>
