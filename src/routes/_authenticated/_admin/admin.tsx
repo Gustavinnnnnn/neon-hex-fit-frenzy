@@ -3,8 +3,8 @@ import {adminReportQuery} from '@/lib/admin.queries';
 import {PERMISSIONS,canAccess,type Permission} from '@/lib/admin-contract';
 import AdminPanel from '@/components/hexa-admin';
 export const Route=createFileRoute('/_authenticated/_admin/admin')({
- validateSearch:(s:Record<string,unknown>):{section?:string;days?:number;search?:string;page?:number}=>({section:typeof s['section']==='string'?s['section']:'dashboard',days:Number(s['days'])||30,search:typeof s['search']==='string'?s['search']:'',page:Number(s['page'])||0}),
- loaderDeps:({search})=>search,
+ validateSearch:(s:Record<string,unknown>):{section?:string;days?:number;search?:string;page?:number;bucket?:string;status?:string;tab?:string}=>({section:typeof s['section']==='string'?s['section']:'dashboard',days:Number(s['days'])||30,search:typeof s['search']==='string'?s['search']:'',page:Number(s['page'])||0,bucket:typeof s['bucket']==='string'?s['bucket']:'day',status:typeof s['status']==='string'?s['status']:'',tab:typeof s['tab']==='string'?s['tab']:''}),
+ loaderDeps:({search})=>({section:search.section,days:search.days,search:search.search,page:search.page}),
  loader:async({context,deps})=>{
   const requested=PERMISSIONS.includes(deps.section as Permission)?deps.section as Permission:'dashboard';
   const section=canAccess(context.adminAccess,requested)?requested:context.adminAccess.permissions[0];
