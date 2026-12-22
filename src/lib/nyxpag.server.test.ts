@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPixPayment, verifyNyxPagWebhookSignature } from './nyxpag.server';
+import { createPixPayment, pingNyxPag, verifyNyxPagWebhookSignature } from './nyxpag.server';
 
 function signed(body: string, secret: string, timestamp: number) {
   const digest = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
@@ -74,5 +74,27 @@ describe('createPixPayment input safety', () => {
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer nyx_live_test_key');
     expect(new Headers(init.headers).get('Idempotency-Key')).toBe('deposit-order-0001');
     expect(JSON.parse(String(init.body))).toEqual({ amount: 500, description: 'Depósito HEXA' });
+  });
+});
+
+
+describe('pingNyxPag', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('checks credentials through the documented balance endpoint', async () => {
+    vi.stubEnv('NYXPAG_API_KEY', 'nyx_live_test_key');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ available: 1000 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await pingNyxPag();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.nyxpag.com/v1/balance');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer nyx_live_test_key');
+    expect(init.cache).toBe('no-store');
   });
 });
