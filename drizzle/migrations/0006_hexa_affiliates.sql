@@ -149,7 +149,7 @@ begin
     (select count(*) from public.referrals r where r.referrer_id=a.user_id) signups,
     (select count(*) from public.affiliate_commissions c where c.affiliate_id=a.user_id) deposits,
     (select coalesce(sum(c.deposit_amount_cents),0) from public.affiliate_commissions c where c.affiliate_id=a.user_id) deposits_cents,
-    (select coalesce(sum(c.commission_cents),0) from public.affiliate_commissions c where c.affiliate_id=a.user_id) earned_cents
+    (select coalesce(sum(greatest(c.commission_cents-round(c.commission_cents*c.refunded_cents::numeric/nullif(c.deposit_amount_cents,0))::integer,0)),0) from public.affiliate_commissions c where c.affiliate_id=a.user_id) earned_cents
    from public.affiliate_accounts a join public.profiles p on p.id=a.user_id join auth.users u on u.id=a.user_id
   ) t;
   return v_row;
