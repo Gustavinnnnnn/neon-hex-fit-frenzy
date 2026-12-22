@@ -141,82 +141,53 @@ export default function Platform() {
         fetchPriority="high"
       />
       <div className="platform-shell">
-        <header className="platform-header">
+        <header className="platform-header platform-home-header">
           <div className="platform-site-brand">{data.settings?.site_name && data.settings.site_name!=="HEXA NEON" ? <strong>{data.settings.site_name}</strong> : <Brand />}</div>
-          <div className="wallet-pill">
-            <Coins size={18} />
+          <div className="wallet-pill platform-home-balance">
             <div>
               <small>SALDO</small>
               <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
               <em data-testid="demo-balance">{data.credits.toLocaleString("pt-BR")} créditos demo</em>
             </div>
           </div>
+          <button className="platform-home-avatar" aria-label="Abrir perfil" onClick={() => open("profile")}>{data.profile.display_name.trim().slice(0,1).toUpperCase()}</button>
         </header>
-        <section className="platform-greeting">
-          <span className="platform-tag">
-            <Waves size={15} /> SEU MOMENTO NEON
-          </span>
-          <h1>
-            Olá, <span>{data.profile.display_name.split(" ")[0]}.</span>
-          </h1>
-          <p>{data.settings?.tagline || "Boas ondas. Grandes jogadas."}</p>
-        </section>
-        <section className="platform-game-card">
-          <PlatformBanner slot="play" {...(banner("play") ? {banner:banner("play")!}: {})}/>
-          <div className="platform-bet">
-            <label htmlFor="demo-bet">VALOR DEMONSTRATIVO</label>
-            <div className="platform-input">
-              <Coins size={19} />
-              <input
-                id="demo-bet"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={data.credits}
-                value={bet}
-                onChange={(e) => setBet(e.target.value)}
-              />
-              <span>créditos</span>
-            </div>
-            <div className="bet-shortcuts">
-              {[10, 25, 50, 100].map((v) => (
-                <button
-                  key={v}
-                  disabled={v > data.credits}
-                  className={n === v ? "active" : ""}
-                  onClick={() => setBet(String(v))}
-                >
-                  {v}
-                </button>
+        <section className="platform-game-card platform-home-card">
+          <div className="platform-home-hero">
+            <PlatformBanner slot="play" {...(banner("play") ? {banner:banner("play")!}: {})}/>
+            <span className="platform-demo-live"><i/> MODO DEMONSTRAÇÃO</span>
+          </div>
+          <div className="platform-bet platform-home-bet">
+            <label htmlFor="demo-bet">VALOR DE ENTRADA</label>
+            <div className="bet-shortcuts platform-home-amounts">
+              {[5, 10, 20, 30, 50, 100].map((v) => (
+                <button type="button" key={v} disabled={v > data.credits} className={n === v ? "active" : ""} onClick={() => setBet(String(v))}>R$ {v}</button>
               ))}
             </div>
+            <div className="platform-input platform-home-input">
+              <span>R$</span>
+              <input id="demo-bet" type="number" inputMode="numeric" min={1} max={data.credits} value={bet} onChange={(e) => setBet(e.target.value)}/>
+            </div>
+          </div>
+          <div className="platform-home-reward">
+            <span>Saldo disponível</span>
+            <strong>{data.credits.toLocaleString("pt-BR")} créditos de demonstração</strong>
+            <small>As partidas nesta versão são demonstrativas e não pagam prêmios.</small>
           </div>
           {betValid ? (
-            <Link className="play-button" to="/jogo" search={{ mode: "game", amount: n }}>
-              <Play size={19} fill="currentColor" />
-              JOGAR
-              <ArrowRight size={20} />
+            <Link className="play-button platform-home-cta" to="/jogo" search={{ mode: "game", amount: n }}>
+              <Play size={19} fill="currentColor" /> JOGAR AGORA <ArrowRight size={20}/>
             </Link>
-          ) : (
-            <button className="play-button" disabled>
-              INFORME UM VALOR VÁLIDO
-            </button>
-          )}
-          <p className="game-demo-note">A partida não desconta nem premia créditos.</p>
+          ) : <button className="play-button platform-home-cta" disabled>INFORME UM VALOR VÁLIDO</button>}
         </section>
-        <nav className="platform-nav" aria-label="Navegação da plataforma">
-          <button onClick={() => open("withdraw")}>
-            <ArrowUpFromLine />
-            <span>Saque</span>
-          </button>
-          <button onClick={() => open("deposit")}>
-            <ArrowDownToLine />
-            <span>Depósito</span>
-          </button>
-          <button onClick={() => open("invite")}><Users /><span>Indique</span></button>
-          <button onClick={() => open("profile")}><UserRound /><span>Perfil</span></button>
+        <nav className="platform-nav platform-home-nav" aria-label="Navegação da plataforma">
+          <button onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
+          <button onClick={() => open("withdraw")}><ArrowUpFromLine/><span>Sacar</span></button>
+          <button className="platform-home-nav-main" aria-label="Jogar" onClick={() => navigate({to:"/jogo",search:{mode:"game",amount:betValid?n:10}})}><span className="platform-home-nav-icon"><Play fill="currentColor"/></span><span>Jogar</span></button>
+          <button onClick={() => open("invite")}><Users/><span>Indicar</span></button>
+          <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
-        <small className="platform-footer-note">Depósitos e saques por Pix · Partidas em demonstração</small>
+        <small className="platform-footer-note">Carteira Pix · Partidas em demonstração</small>
       </div>
       <Dialog open={invite} onOpenChange={setInvite}>
         <DialogContent className="neon-dialog platform-dialog">
