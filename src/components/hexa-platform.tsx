@@ -136,12 +136,12 @@ export default function Platform() {
             <label htmlFor="real-bet">VALOR DE ENTRADA</label>
             <div className="bet-shortcuts platform-home-amounts">
               {[5, 10, 20, 30, 50, 100].map((v) => (
-                <button type="button" key={v} disabled={v * 100 > data.balance_cents} className={n === v ? "active" : ""} onClick={() => setBet(String(v))}>R$ {v}</button>
+                <button type="button" key={v} disabled className={n === v ? "active" : ""}>R$ {v}</button>
               ))}
             </div>
             <div className="platform-input platform-home-input">
               <span>R$</span>
-              <input id="real-bet" type="number" inputMode="numeric" min={1} max={Math.floor(data.balance_cents / 100)} value={bet} onChange={(e) => setBet(e.target.value)}/>
+              <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-describedby="real-game-status"/>
             </div>
           </div>
           <div className="platform-home-reward">
@@ -149,16 +149,13 @@ export default function Platform() {
             <strong>{formatBRL(data.balance_cents)}</strong>
             <small>Saldo real disponível na sua carteira Pix.</small>
           </div>
-          {betValid ? (
-            <Link className="play-button platform-home-cta" to="/jogo" search={{ mode: "game", amount: n }}>
-              <Play size={19} fill="currentColor" /> JOGAR AGORA <ArrowRight size={20}/>
-            </Link>
-          ) : <button className="play-button platform-home-cta" disabled>INFORME UM VALOR VÁLIDO</button>}
+          <button className="play-button platform-home-cta" disabled aria-describedby="real-game-status">JOGADAS PAGAS EM CONFIGURAÇÃO</button>
+          <small id="real-game-status" className="platform-game-status">Seu saldo Pix está disponível na carteira. As partidas com entrada em dinheiro serão liberadas após a integração financeira do jogo.</small>
         </section>
         <nav className="platform-nav platform-home-nav" aria-label="Navegação da plataforma">
           <button onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
           <button onClick={() => open("withdraw")}><ArrowUpFromLine/><span>Sacar</span></button>
-          <button className="platform-home-nav-main" aria-label="Jogar" onClick={() => navigate({to:"/jogo",search:{mode:"game",amount:betValid?n:10}})}><span className="platform-home-nav-icon"><Play fill="currentColor"/></span><span>Jogar</span></button>
+          <button className="platform-home-nav-main" aria-label="Jogar" disabled><span className="platform-home-nav-icon"><Play fill="currentColor"/></span><span>Jogar</span></button>
           <button onClick={() => open("invite")}><Users/><span>Indicar</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
