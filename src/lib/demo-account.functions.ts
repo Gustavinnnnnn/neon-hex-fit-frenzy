@@ -116,6 +116,15 @@ export const manageDemoAccount = createServerFn({ method: 'POST' })
       const result = await supabaseAdmin.auth.admin.updateUserById(data.user_id, { password: data.password });
       if (result.error) throw new Error('Não foi possível redefinir a senha.');
     } else {
+      const cleanup = await Promise.all([
+        supabaseAdmin.from('game_sessions').delete().eq('user_id', data.user_id),
+        supabaseAdmin.from('wallet_transactions').delete().eq('user_id', data.user_id),
+        supabaseAdmin.from('support_tickets').delete().eq('user_id', data.user_id),
+        supabaseAdmin.from('account_blocks').delete().eq('user_id', data.user_id),
+        supabaseAdmin.from('referrals').delete().eq('referred_id', data.user_id),
+        supabaseAdmin.from('referrals').delete().eq('referrer_id', data.user_id),
+      ]);
+      if (cleanup.some((item: any) => item.error)) throw new Error('Não foi possível preparar a exclusão do histórico DEMO.');
       const result = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
       if (result.error) throw new Error('Não foi possível excluir a conta.');
     }
