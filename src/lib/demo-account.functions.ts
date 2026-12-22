@@ -73,7 +73,7 @@ export const createDemoAccount = createServerFn({ method: 'POST' })
     });
     if (created.error || !created.data.user) throw new Error(created.error?.message ?? 'Não foi possível criar a conta.');
     const userId = created.data.user.id;
-    const inserted = await supabaseAdmin.from('hexa_demo_accounts').insert({
+    const inserted = await (supabaseAdmin as any).from('hexa_demo_accounts').insert({
       user_id: userId,
       active: true,
       expires_at: data.expires_at,
@@ -95,7 +95,8 @@ export const createDemoAccount = createServerFn({ method: 'POST' })
 const actionInput = z.discriminatedUnion('action', [
   z.object({ action: z.literal('credits'), user_id: z.string().uuid(), credits: z.number().int().min(0).max(10000000) }),
   z.object({ action: z.literal('toggle'), user_id: z.string().uuid(), active: z.boolean() }),
-  z.object({ action: z.literal('password'), user_id: z.string().uuid(), password: z.string().min(10).max(100) }),\n  z.object({ action: z.literal('name'), user_id: z.string().uuid(), name: z.string().trim().min(2).max(80) }),
+  z.object({ action: z.literal('password'), user_id: z.string().uuid(), password: z.string().min(10).max(100) }),
+  z.object({ action: z.literal('name'), user_id: z.string().uuid(), name: z.string().trim().min(2).max(80) }),
   z.object({ action: z.literal('delete'), user_id: z.string().uuid() }),
 ]);
 
@@ -105,16 +106,17 @@ export const manageDemoAccount = createServerFn({ method: 'POST' })
   .handler(async ({ context, data }) => {
     await requireDemoAdmin(context);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const exists = await supabaseAdmin.from('hexa_demo_accounts').select('user_id').eq('user_id', data.user_id).maybeSingle();
+    const exists = await (supabaseAdmin as any).from('hexa_demo_accounts').select('user_id').eq('user_id', data.user_id).maybeSingle();
     if (exists.error || !exists.data) throw new Error('Conta DEMO não encontrada.');
     if (data.action === 'credits') {
       const result = await supabaseAdmin.from('demo_wallets').update({ credits: data.credits }).eq('user_id', data.user_id);
       if (result.error) throw new Error('Não foi possível atualizar os créditos.');
     } else if (data.action === 'toggle') {
-      const result = await supabaseAdmin.from('hexa_demo_accounts').update({ active: data.active }).eq('user_id', data.user_id);
+      const result = await (supabaseAdmin as any).from('hexa_demo_accounts').update({ active: data.active }).eq('user_id', data.user_id);
       if (result.error) throw new Error('Não foi possível alterar o status.');
     } else if (data.action === 'name') {
-      const result = await supabaseAdmin.from('profiles').update({ display_name: data.name }).eq('id', data.user_id);\n      if (result.error) throw new Error('Não foi possível atualizar o nome.');
+      const result = await supabaseAdmin.from('profiles').update({ display_name: data.name }).eq('id', data.user_id);
+      if (result.error) throw new Error('Não foi possível atualizar o nome.');
     } else if (data.action === 'password') {
       const result = await supabaseAdmin.auth.admin.updateUserById(data.user_id, { password: data.password });
       if (result.error) throw new Error('Não foi possível redefinir a senha.');
