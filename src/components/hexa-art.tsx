@@ -86,19 +86,27 @@ export function Gem({
     </g>
   );
 }
-export function PieceArt({ piece }: { piece: Piece }) {
+export function PieceArt({ piece, angle = 0 }: { piece: Piece; angle?: number }) {
   const id = useId().replaceAll(":", "");
-  const b = pieceBounds(piece);
+  const radians = (angle * Math.PI) / 180;
+  const points = piece.cells
+    .map(position)
+    .map((p) => ({
+      x: 215 + (p.x - 215) * Math.cos(radians) - (p.y - 215) * Math.sin(radians),
+      y: 215 + (p.x - 215) * Math.sin(radians) + (p.y - 215) * Math.cos(radians),
+    }));
+  const minX = Math.min(...points.map((p) => p.x)) - SIZE - 7,
+    minY = Math.min(...points.map((p) => p.y)) - SIZE - 7;
+  const width = Math.max(...points.map((p) => p.x)) + SIZE + 7 - minX,
+    height = Math.max(...points.map((p) => p.y)) + SIZE + 7 - minY;
   return (
-    <svg
-      viewBox={`${b.minX - 7} ${b.minY - 7} ${b.width + 14} ${b.height + 14}`}
-      className="piece-art"
-      aria-hidden="true"
-    >
+    <svg viewBox={`${minX} ${minY} ${width} ${height}`} className="piece-art" aria-hidden="true">
       <HexDefs id={id} />
-      {piece.cells.map((c, i) => (
-        <Gem key={i} cell={c} color={piece.color} id={id} />
-      ))}
+      <g transform={`rotate(${angle} 215 215)`}>
+        {piece.cells.map((c, i) => (
+          <Gem key={i} cell={c} color={piece.color} id={id} />
+        ))}
+      </g>
     </svg>
   );
 }

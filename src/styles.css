@@ -1268,3 +1268,571 @@ button:active {
     min-height: 46px;
   }
 }
+
+/* Tropical play: quieter interface, generous controls, smaller changing board. */
+:root {
+  --tropical-ink: oklch(0.22 0.06 225);
+  --tropical-shadow: oklch(0.14 0.055 228 / 0.6);
+  --tropical-glass: oklch(0.2 0.058 232 / 0.66);
+  --tropical-edge: oklch(0.97 0.025 190 / 0.28);
+  --tropical-label: oklch(0.96 0.028 198);
+  --sunshine: oklch(0.91 0.18 93);
+  --sunshine-light: oklch(0.98 0.13 100);
+  --sunshine-dark: oklch(0.8 0.18 74);
+}
+.hexa-universe {
+  background: var(--tropical-ink);
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--tropical-ink);
+}
+.scene-image {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.scene-image.active {
+  opacity: 1;
+}
+.scene-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--tropical-ink) 36%, transparent),
+    color-mix(in oklch, var(--tropical-ink) 12%, transparent) 28%,
+    color-mix(in oklch, var(--tropical-ink) 12%, transparent) 68%,
+    color-mix(in oklch, var(--tropical-ink) 50%, transparent)
+  );
+}
+.game-shell {
+  border-color: var(--tropical-edge);
+  background: color-mix(in oklch, var(--tropical-ink) 25%, transparent);
+  backdrop-filter: blur(4px);
+  min-height: 770px;
+  box-shadow: 0 20px 100px var(--tropical-shadow);
+}
+.brand-mark {
+  stroke: var(--foreground);
+  width: 36px;
+  height: 40px;
+  filter: drop-shadow(0 2px 6px var(--tropical-shadow));
+}
+.brand-name {
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 10px var(--tropical-shadow);
+}
+.brand-name span {
+  color: var(--sunshine-light);
+  font-size: 11px;
+  letter-spacing: 6px;
+}
+.header-actions {
+  gap: 8px;
+}
+.best-pill {
+  font-size: 15px;
+  padding: 9px 12px;
+  color: var(--sunshine-light);
+  background: var(--tropical-glass);
+  border-color: var(--tropical-edge);
+  backdrop-filter: blur(10px);
+}
+.icon-button {
+  width: 44px;
+  height: 44px;
+  color: var(--foreground);
+  background: var(--tropical-glass);
+  border: 1px solid var(--tropical-edge);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+}
+.icon-button:hover {
+  color: var(--sunshine-light);
+  border-color: var(--sunshine);
+}
+.scene-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tropical-label);
+  font-size: 13px;
+  margin: 17px auto 0;
+  text-shadow: 0 2px 8px var(--tropical-shadow);
+  min-height: 28px;
+}
+.scene-label button {
+  border: 1px solid var(--tropical-edge);
+  background: var(--tropical-glass);
+  color: var(--foreground);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-left: 4px;
+}
+.home-intro {
+  margin-top: 28px;
+}
+.vacation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--sunshine-light);
+  text-shadow: 0 2px 10px var(--tropical-shadow);
+}
+.home-intro h1 {
+  font-size: 43px;
+  line-height: 1.07;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  margin: 18px 0 0;
+  text-shadow: 0 3px 14px var(--tropical-shadow);
+}
+.home-intro h1 span {
+  color: var(--sunshine-light);
+  background: none;
+}
+.home-board {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  max-height: none;
+}
+.home-board::before {
+  content: "";
+  position: absolute;
+  width: 245px;
+  height: 245px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--tropical-glass), transparent 70%);
+  filter: blur(6px);
+}
+.home-board svg {
+  width: 290px;
+  max-width: 92%;
+  height: 290px;
+  max-height: 100%;
+  transform: none;
+  animation: none;
+  filter: drop-shadow(0 8px 15px var(--tropical-shadow));
+  overflow: visible;
+}
+.home-bottom {
+  padding: 0 8px;
+}
+.play-button {
+  min-height: 64px;
+  font-size: 17px;
+  letter-spacing: 1.3px;
+  border: 1px solid var(--sunshine-light);
+  border-radius: 21px;
+  background: linear-gradient(
+    150deg,
+    var(--sunshine-light),
+    var(--sunshine) 55%,
+    var(--sunshine-dark)
+  );
+  color: var(--tropical-ink);
+  box-shadow:
+    0 7px 0 color-mix(in oklch, var(--sunshine-dark) 70%, var(--tropical-ink)),
+    0 14px 32px var(--tropical-shadow),
+    inset 0 2px 0 var(--sunshine-light);
+}
+.play-button:hover {
+  box-shadow:
+    0 7px 0 var(--sunshine-dark),
+    0 15px 35px var(--tropical-shadow);
+}
+.home-record {
+  font-size: 12px;
+  color: var(--foreground);
+  letter-spacing: 0.8px;
+  margin: 25px 0 16px;
+  text-shadow: 0 2px 10px var(--tropical-shadow);
+}
+.home-record strong {
+  font-size: 20px;
+}
+.how-button {
+  font-size: 14px;
+  color: var(--foreground);
+  min-height: 38px;
+  text-shadow: 0 2px 10px var(--tropical-shadow);
+}
+.score-section {
+  padding: 8px 10px 0;
+}
+.score-section .eyebrow {
+  font-size: 11px;
+  color: var(--tropical-label);
+  letter-spacing: 1.8px;
+  text-shadow: 0 2px 8px var(--tropical-shadow);
+}
+.score-value {
+  font-size: 65px;
+  line-height: 1.12;
+  margin: 0;
+  text-shadow: 0 3px 12px var(--tropical-shadow);
+}
+.score-subtitle {
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--sunshine-light);
+  text-shadow: 0 2px 8px var(--tropical-shadow);
+}
+.board-area {
+  min-height: 0;
+  flex: 1;
+  margin: 5px 0;
+  isolation: isolate;
+}
+.board-halo {
+  width: 285px;
+  height: 285px;
+  max-width: 94%;
+  max-height: 94%;
+  background: var(--tropical-glass);
+  border: 1px solid var(--tropical-edge);
+  box-shadow:
+    0 12px 35px var(--tropical-shadow),
+    inset 0 1px 0 var(--tropical-edge);
+  backdrop-filter: blur(12px);
+  border-radius: 38%;
+  z-index: -1;
+}
+.game-board {
+  width: 320px;
+  height: 320px;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 1;
+  animation: none;
+  filter: drop-shadow(0 4px 4px var(--tropical-shadow));
+}
+.empty .gem-face {
+  fill: color-mix(in oklch, var(--cell) 65%, var(--blue-dark));
+  stroke: color-mix(in oklch, var(--cyan-light) 30%, var(--border));
+  stroke-width: 1.1;
+}
+.empty .gem-base {
+  fill: var(--tropical-shadow);
+  stroke: var(--tropical-shadow);
+}
+.tray-heading {
+  justify-content: center;
+  margin: 0 0 14px;
+  font-family: "Outfit", sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--foreground);
+  text-shadow: 0 2px 7px var(--tropical-shadow);
+}
+.piece-tray {
+  gap: 10px;
+}
+.piece-slot {
+  height: 112px;
+  padding: 10px 6px 14px;
+  border: 1px solid var(--tropical-edge);
+  border-radius: 22px;
+  background: var(--tropical-glass);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 5px 0 var(--tropical-shadow),
+    inset 0 1px 0 var(--tropical-edge);
+}
+.piece-slot.selected {
+  border-color: var(--sunshine-light);
+  background: color-mix(in oklch, var(--tropical-glass) 85%, var(--yellow));
+  box-shadow: 0 0 22px color-mix(in oklch, var(--yellow) 25%, transparent);
+}
+.piece-art {
+  max-height: 88px;
+}
+.slot-dot {
+  display: none;
+}
+.game-hint {
+  font-size: 12px;
+  color: var(--foreground);
+  margin: 17px 0 0;
+  text-shadow: 0 2px 8px var(--tropical-shadow);
+}
+.game-footer {
+  margin-top: 18px;
+  padding: 0 0 5px;
+  border: 0;
+}
+.game-footer .icon-button {
+  width: 46px;
+  height: 46px;
+  background: var(--tropical-glass);
+  border: 1px solid var(--tropical-edge);
+}
+.pause-button {
+  background: var(--tropical-glass);
+  color: var(--foreground);
+  border: 1px solid var(--tropical-edge);
+  border-radius: 16px;
+  min-height: 46px;
+  font-size: 14px;
+  letter-spacing: 0;
+  padding: 10px 24px;
+  backdrop-filter: blur(10px);
+}
+.points-toast {
+  top: 35%;
+}
+.neon-dialog .play-button {
+  min-height: 56px;
+  font-size: 13px;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 0 var(--sunshine-dark),
+    0 10px 20px var(--tropical-shadow);
+}
+.neon-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+@media (min-width: 601px) {
+  .scenery {
+    inset: 0;
+  }
+  .scene-image {
+    object-position: 50% 55%;
+  }
+  .scene-shade {
+    background: color-mix(in oklch, var(--tropical-ink) 32%, transparent);
+  }
+  .game-shell {
+    height: 800px;
+  }
+  .home-board svg {
+    width: 285px;
+    height: 285px;
+  }
+}
+@media (max-width: 600px) {
+  .game-shell {
+    width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    backdrop-filter: none;
+    background: none;
+    border: 0;
+    padding: calc(18px + env(safe-area-inset-top)) 19px calc(13px + env(safe-area-inset-bottom));
+    box-shadow: none;
+  }
+  .home-intro {
+    margin-top: clamp(16px, 4dvh, 38px);
+  }
+  .home-board svg {
+    width: 280px;
+    height: 280px;
+    max-height: 100%;
+  }
+  .home-board {
+    margin: 0;
+    min-height: 0;
+  }
+  .home-bottom {
+    padding: 0 8px;
+  }
+  .score-section {
+    padding: 7px 0 0;
+  }
+  .board-area {
+    margin: 8px 0;
+    min-height: 0;
+  }
+  .game-board {
+    width: 310px;
+    height: 310px;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .tray-heading {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .game-hint {
+    font-size: 11px;
+  }
+  .game-footer {
+    margin-top: 17px;
+    padding-top: 0;
+  }
+}
+@media (max-height: 720px) and (max-width: 600px) {
+  .game-shell {
+    padding: calc(14px + env(safe-area-inset-top)) 17px calc(10px + env(safe-area-inset-bottom));
+  }
+  .brand-mark {
+    width: 32px;
+    height: 36px;
+  }
+  .brand-name {
+    font-size: 20px;
+  }
+  .brand-name span {
+    font-size: 10px;
+  }
+  .scene-label {
+    margin-top: 10px;
+    min-height: 25px;
+    font-size: 12px;
+  }
+  .home-intro {
+    margin-top: 18px;
+  }
+  .home-intro h1 {
+    font-size: 37px;
+    margin-top: 12px;
+  }
+  .vacation-tag {
+    font-size: 13px;
+  }
+  .home-board svg {
+    width: 245px;
+    height: 245px;
+    max-height: 100%;
+  }
+  .home-bottom .play-button {
+    min-height: 58px;
+  }
+  .home-record {
+    margin: 21px 0 9px;
+    font-size: 11px;
+  }
+  .score-value {
+    font-size: 53px;
+  }
+  .score-section {
+    padding-top: 2px;
+  }
+  .game-board {
+    width: 290px;
+    height: 290px;
+    max-height: 100%;
+  }
+  .board-halo {
+    width: 255px;
+    height: 255px;
+  }
+  .piece-slot {
+    height: 100px;
+    padding: 9px 6px 12px;
+  }
+  .piece-art {
+    max-height: 78px;
+  }
+  .tray-heading {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .game-hint {
+    font-size: 10px;
+    margin-top: 12px;
+  }
+  .game-footer {
+    margin-top: 14px;
+  }
+  .pause-button {
+    font-size: 14px;
+  }
+}
+@media (max-height: 590px) and (max-width: 600px) {
+  .game-shell {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .home-intro {
+    margin-top: 10px;
+  }
+  .home-intro h1 {
+    font-size: 32px;
+  }
+  .home-board svg {
+    height: 210px;
+    width: 210px;
+  }
+  .home-record {
+    margin: 17px 0 5px;
+  }
+  .how-button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .scene-label {
+    margin-top: 6px;
+    font-size: 11px;
+    min-height: 24px;
+  }
+  .score-value {
+    font-size: 44px;
+  }
+  .score-section .eyebrow {
+    font-size: 10px;
+  }
+  .score-subtitle {
+    font-size: 10px;
+  }
+  .board-area {
+    margin: 5px 0;
+  }
+  .game-board {
+    width: 255px;
+    height: 255px;
+    max-height: 100%;
+  }
+  .board-halo {
+    width: 224px;
+    height: 224px;
+  }
+  .piece-slot {
+    height: 90px;
+  }
+  .tray-heading {
+    font-size: 13px;
+    margin-bottom: 9px;
+  }
+  .game-hint {
+    font-size: 9px;
+    margin-top: 10px;
+  }
+  .game-footer {
+    margin-top: 10px;
+  }
+  .game-footer .icon-button {
+    width: 42px;
+    height: 42px;
+  }
+  .pause-button {
+    min-height: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-image {
+    transition: none;
+  }
+}
+
+.score-section .score-subtitle {
+  min-height: 18px;
+}
+.tray-heading {
+  min-height: 20px;
+}

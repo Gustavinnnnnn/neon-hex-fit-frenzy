@@ -24,6 +24,8 @@ import {
   Vibrate,
   X,
   Zap,
+  Waves,
+  Sun,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Brand, Gem, HexDefs, PieceArt } from "@/components/hexa-art";
@@ -43,6 +45,15 @@ import {
   type Hex,
   type Piece,
 } from "@/lib/hexa-engine";
+
+import beachScene from "@/assets/hexa-beach.asset.json";
+import sunsetScene from "@/assets/hexa-sunset.asset.json";
+import lagoonScene from "@/assets/hexa-lagoon.asset.json";
+const SCENES = [
+  { url: beachScene.url, name: "Praia tropical", angle: 0 },
+  { url: sunsetScene.url, name: "Pôr do sol", angle: 30 },
+  { url: lagoonScene.url, name: "Lagoa mágica", angle: -30 },
+];
 
 type Screen = "home" | "game" | "over";
 type Drag = {
@@ -82,6 +93,8 @@ const DEMO: Board = {
 
 export default function HexaGame() {
   const [screen, setScreen] = useState<Screen>("home");
+  const [sceneOffset, setSceneOffset] = useState(0);
+  const [dynamicScenes, setDynamicScenes] = useState(true);
   const [ended, setEnded] = useState(false);
   const [ready, setReady] = useState(false);
   const [board, setBoard] = useState<Board>({});
@@ -106,6 +119,7 @@ export default function HexaGame() {
   const [saveWarning, setSaveWarning] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null),
     dragRef = useRef<Drag | null>(null);
+  const boardGroupRef = useRef<SVGGElement>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -255,7 +269,7 @@ export default function HexaGame() {
   }
   function point(x: number, y: number): Hex | null {
     const svg = svgRef.current,
-      matrix = svg?.getScreenCTM();
+      matrix = boardGroupRef.current?.getScreenCTM();
     if (!svg || !matrix) return null;
     const p = new DOMPoint(x, y).matrixTransform(matrix.inverse());
     return fromPoint(p.x, p.y);
@@ -305,16 +319,28 @@ export default function HexaGame() {
   const active = selected !== null ? pieces[selected] : null;
   const valid = Boolean(active && hover && canPlace(board, active, hover));
   const preview = new Set(active && hover ? targets(active, hover).map(key) : []);
-  const goal = (Math.floor(score / 1000) + 1) * 1000;
   const newBest = score > initialBest && score > 0;
-  const dragScale = svgRef.current?.getScreenCTM()?.a ?? 0.8;
+  const sceneIndex =
+    ((dynamicScenes && screen !== "home" ? round - 1 : 0) + sceneOffset) % SCENES.length;
+  const scene = SCENES[sceneIndex] ?? SCENES[0]!;
+  const angle = scene.angle;
+  const matrix = svgRef.current?.getScreenCTM();
+  const dragScale = matrix ? Math.hypot(matrix.a, matrix.b) : 0.7;
   return (
     <main className="hexa-universe" data-testid={ready ? "game-ready" : "game-loading"}>
-      <div className="ambient ambient-cyan" />
-      <div className="ambient ambient-purple" />
-      <div className="starfield" />
-      <div className="desktop-caption">
-        <span className="status-dot" /> UM DESAFIO. INFINITAS POSSIBILIDADES.
+      <div className="scenery" aria-hidden="true">
+        {SCENES.map((item, i) => (
+          <img
+            key={item.name}
+            src={item.url}
+            width={1008}
+            height={1792}
+            alt=""
+            fetchPriority={i === 0 ? "high" : "low"}
+            className={`scene-image ${sceneIndex === i ? "active" : ""}`}
+          />
+        ))}
+        <div className="scene-shade" />
       </div>
       <section className={`game-shell screen-${screen}`} aria-label="HEXA NEON">
         <header className="game-header">
@@ -339,43 +365,44 @@ export default function HexaGame() {
             </button>
           </div>
         </header>
+        <div className="scene-label" data-testid="scene-name">
+          <Waves size={15} />
+          {scene.name}
+          {screen === "home" && (
+            <button aria-label="Trocar cenário" onClick={() => setSceneOffset((n) => n + 1)}>
+              <ChevronRight size={18} />
+            </button>
+          )}
+        </div>
         {screen === "home" ? (
           <div className="home-content">
             <div className="home-intro">
-              <span className="eyebrow">
-                <span className="status-dot" /> ENTRE NO SEU ESTADO DE FLOW
+              <span className="vacation-tag">
+                <Waves size={17} /> Seu momento de diversão
               </span>
               <h1>
-                Encaixe. Combine.
+                Boas ondas.
                 <br />
-                <span>Acenda sua mente.</span>
+                <span>Grandes jogadas.</span>
               </h1>
-              <p>
-                Um universo de possibilidades.
-                <br />
-                Uma peça de cada vez.
-              </p>
             </div>
             <div className="home-board">
-              <div className="orbit orbit-one" />
-              <div className="orbit orbit-two" />
               <svg
                 viewBox="0 0 430 430"
                 aria-label="Ilustração de peças neon no tabuleiro hexagonal"
               >
                 <HexDefs id="home" />
-                {CELLS.map((c) => (
-                  <Gem
-                    key={key(c)}
-                    cell={c}
-                    id="home"
-                    {...(DEMO[key(c)] ? { color: DEMO[key(c)]! } : {})}
-                  />
-                ))}
+                <g transform={`rotate(${angle} 215 215)`}>
+                  {CELLS.map((c) => (
+                    <Gem
+                      key={key(c)}
+                      cell={c}
+                      id="home"
+                      {...(DEMO[key(c)] ? { color: DEMO[key(c)]! } : {})}
+                    />
+                  ))}
+                </g>
               </svg>
-              <div className="floating-badge">
-                <Zap size={14} /> ENCONTRE SUA PRÓXIMA COMBINAÇÃO
-              </div>
             </div>
             <div className="home-bottom">
               <button className="play-button" onClick={start} disabled={!ready}>
@@ -396,24 +423,18 @@ export default function HexaGame() {
         ) : (
           <>
             <div className="score-section">
-              <span className="eyebrow">
-                {screen === "over" ? "PONTUAÇÃO FINAL" : "SUA PONTUAÇÃO"}
-              </span>
+              <span className="eyebrow">PONTOS</span>
               <div className="score-value" data-testid="score">
                 {format(displayScore)}
               </div>
-              <div className={`score-subtitle ${newBest ? "record-active" : ""}`}>
-                <Crown size={13} />
-                {newBest ? "Você está fazendo história!" : `Seu melhor: ${format(best)}`}
-              </div>
-              <div className="progress-label">
-                <span>
-                  <Zap size={11} /> PRÓXIMO NÍVEL
-                </span>
-                <span>{format(goal)} PTS</span>
-              </div>
-              <div className="progress-track">
-                <div style={{ width: `${(score % 1000) / 10}%` }} />
+              <div className="score-subtitle record-active">
+                {newBest ? (
+                  <>
+                    <Crown size={14} /> Novo recorde!
+                  </>
+                ) : (
+                  <span aria-hidden="true"> </span>
+                )}
               </div>
             </div>
             <div className="board-area">
@@ -421,77 +442,83 @@ export default function HexaGame() {
               <svg
                 ref={svgRef}
                 className="game-board"
-                viewBox="27 48 376 334"
+                viewBox="0 0 430 430"
                 aria-label="Tabuleiro hexagonal"
                 data-testid="board"
               >
                 <HexDefs id="board" />
-                {CELLS.map((c) => {
-                  const k = key(c),
-                    color = board[k],
-                    isPreview = preview.has(k);
-                  return (
-                    <g
-                      key={k}
-                      data-testid={`cell-${k}`}
-                      role="button"
-                      aria-label={`Célula ${c.q}, ${c.r}${color ? ", ocupada" : ", livre"}`}
-                      tabIndex={active && !color ? 0 : -1}
-                      onClick={() => {
-                        if (active && selected !== null && !paused && !settings && !help)
-                          commit(active, selected, c);
-                      }}
-                      onKeyDown={(e) => {
-                        if ((e.key === "Enter" || e.key === " ") && active && selected !== null) {
-                          e.preventDefault();
-                          commit(active, selected, c);
-                        }
-                      }}
-                    >
-                      <Gem
-                        cell={c}
-                        id="board"
-                        {...(color ? { color } : {})}
-                        className={`${placed.includes(k) ? "just-placed" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
-                      />
-                      {isPreview && !color && active && (
+                <g
+                  ref={boardGroupRef}
+                  data-testid="board-angle"
+                  transform={`rotate(${angle} 215 215)`}
+                >
+                  {CELLS.map((c) => {
+                    const k = key(c),
+                      color = board[k],
+                      isPreview = preview.has(k);
+                    return (
+                      <g
+                        key={k}
+                        data-testid={`cell-${k}`}
+                        role="button"
+                        aria-label={`Célula ${c.q}, ${c.r}${color ? ", ocupada" : ", livre"}`}
+                        tabIndex={active && !color ? 0 : -1}
+                        onClick={() => {
+                          if (active && selected !== null && !paused && !settings && !help)
+                            commit(active, selected, c);
+                        }}
+                        onKeyDown={(e) => {
+                          if ((e.key === "Enter" || e.key === " ") && active && selected !== null) {
+                            e.preventDefault();
+                            commit(active, selected, c);
+                          }
+                        }}
+                      >
                         <Gem
                           cell={c}
                           id="board"
-                          color={active.color}
-                          opacity={valid ? 0.55 : 0.2}
+                          {...(color ? { color } : {})}
+                          className={`${placed.includes(k) ? "just-placed" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
                         />
-                      )}
-                    </g>
-                  );
-                })}
-                {burst &&
-                  Object.entries(burst.removed).map(([k, color]) => {
-                    const [q, r] = k.split(",").map(Number),
-                      cell = { q: q ?? 0, r: r ?? 0 },
-                      p = position(cell);
-                    return (
-                      <g key={`${burst.id}-${k}`}>
-                        <Gem cell={cell} id="board" color={color} className="clearing" />
-                        {Array.from({ length: 5 }, (_, i) => (
-                          <circle
-                            key={i}
-                            cx={p.x}
-                            cy={p.y}
-                            r={2 + (i % 2)}
-                            fill={`var(--${color})`}
-                            className="particle"
-                            style={
-                              {
-                                "--dx": `${Math.cos(i * 1.26) * 55}px`,
-                                "--dy": `${Math.sin(i * 1.26) * 55}px`,
-                              } as CSSProperties
-                            }
+                        {isPreview && !color && active && (
+                          <Gem
+                            cell={c}
+                            id="board"
+                            color={active.color}
+                            opacity={valid ? 0.55 : 0.2}
                           />
-                        ))}
+                        )}
                       </g>
                     );
                   })}
+                  {burst &&
+                    Object.entries(burst.removed).map(([k, color]) => {
+                      const [q, r] = k.split(",").map(Number),
+                        cell = { q: q ?? 0, r: r ?? 0 },
+                        p = position(cell);
+                      return (
+                        <g key={`${burst.id}-${k}`}>
+                          <Gem cell={cell} id="board" color={color} className="clearing" />
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <circle
+                              key={i}
+                              cx={p.x}
+                              cy={p.y}
+                              r={2 + (i % 2)}
+                              fill={`var(--${color})`}
+                              className="particle"
+                              style={
+                                {
+                                  "--dx": `${Math.cos(i * 1.26) * 55}px`,
+                                  "--dy": `${Math.sin(i * 1.26) * 55}px`,
+                                } as CSSProperties
+                              }
+                            />
+                          ))}
+                        </g>
+                      );
+                    })}
+                </g>
               </svg>
               {burst && (
                 <div key={burst.id} className={`points-toast ${burst.lines ? "combo-toast" : ""}`}>
@@ -511,8 +538,7 @@ export default function HexaGame() {
             </div>
             <div className="tray-section">
               <div className="tray-heading">
-                <span>{active ? "ESCOLHA ONDE ENCAIXAR" : "ARRASTE. ENCAIXE. BRILHE."}</span>
-                <span className="round-label">RODADA {round.toString().padStart(2, "0")}</span>
+                <span>{active ? "Toque no encaixe ou arraste" : "Escolha sua próxima peça"}</span>
               </div>
               <div className="piece-tray">
                 {pieces.map((piece, i) => (
@@ -541,7 +567,7 @@ export default function HexaGame() {
                       }
                     }}
                   >
-                    {piece ? <PieceArt piece={piece} /> : <Check size={22} />}
+                    {piece ? <PieceArt piece={piece} angle={angle} /> : <Check size={22} />}
                     <span className="slot-dot" />
                   </button>
                 ))}
@@ -552,33 +578,25 @@ export default function HexaGame() {
                     <Zap size={12} /> Sequência ativa · multiplicador ×{Math.min(streak, 5)}
                   </>
                 ) : (
-                  <>Complete linhas em qualquer uma das 3 direções</>
+                  <>Complete uma linha para liberar espaço</>
                 )}
               </p>
             </div>
             <footer className="game-footer">
               <button className="icon-button" aria-label="Como jogar" onClick={() => setHelp(true)}>
-                <Info size={19} />
+                <Info size={22} />
               </button>
               <button className="pause-button" onClick={() => setPaused(true)}>
-                <Pause size={14} fill="currentColor" /> PAUSAR
+                <Pause size={17} fill="currentColor" /> Pausar
               </button>
               <button
                 className="icon-button"
-                aria-label="Tela cheia"
+                aria-label="Trocar cenário"
                 onClick={() => {
-                  if (document.fullscreenElement)
-                    void document
-                      .exitFullscreen()
-                      .catch(() => setMessage("Tela cheia indisponível"));
-                  else
-                    void document.documentElement.requestFullscreen?.().catch(() => {
-                      setMessage("Tela cheia indisponível neste navegador");
-                      later(() => setMessage(""), 1800);
-                    });
+                  if (!dragRef.current) setSceneOffset((n) => n + 1);
                 }}
               >
-                <Maximize size={18} />
+                <Sun size={23} />
               </button>
             </footer>
           </>
@@ -589,11 +607,6 @@ export default function HexaGame() {
           </p>
         )}
       </section>
-      <div className="desktop-footer">
-        <span>FEITO PARA O SEU MOMENTO DE FLOW</span>
-        <span className="footer-diamond">◇</span>
-        <span>SEM PRESSA. SÓ POSSIBILIDADES.</span>
-      </div>
       {drag?.moved && (
         <svg
           className="drag-piece"
@@ -607,9 +620,11 @@ export default function HexaGame() {
           aria-hidden="true"
         >
           <HexDefs id="drag" />
-          {drag.piece.cells.map((c, i) => (
-            <Gem key={i} cell={c} color={drag.piece.color} id="drag" />
-          ))}
+          <g transform={`rotate(${angle} 215 215)`}>
+            {drag.piece.cells.map((c, i) => (
+              <Gem key={i} cell={c} color={drag.piece.color} id="drag" />
+            ))}
+          </g>
         </svg>
       )}
       <Dialog open={paused} onOpenChange={setPaused}>
@@ -670,6 +685,18 @@ export default function HexaGame() {
               Vibração<small>Feedback de toque, quando disponível</small>
             </span>
             <i className={haptics ? "toggle on" : "toggle"} />
+          </button>
+          <button
+            className="setting-row"
+            role="switch"
+            aria-checked={dynamicScenes}
+            onClick={() => setDynamicScenes((s) => !s)}
+          >
+            <Sun size={20} />
+            <span>
+              Cenários dinâmicos<small>Novos cenários e ângulos a cada rodada</small>
+            </span>
+            <i className={dynamicScenes ? "toggle on" : "toggle"} />
           </button>
           <div className="privacy-note">
             <ShieldCheck size={15} /> Seu recorde fica salvo neste dispositivo.
