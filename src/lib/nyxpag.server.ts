@@ -113,3 +113,8 @@ export function verifyNyxPagWebhookSignature(
   const received = Buffer.from(receivedHex, 'hex');
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
+
+/** Confirms that the configured API key is accepted by NyxPag. */
+export function pingNyxPag() {
+  return request<{ ok?: boolean; [key: string]: unknown }>('/ping');
+}
