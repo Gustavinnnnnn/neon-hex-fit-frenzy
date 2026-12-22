@@ -100,6 +100,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
+  '/affiliate': typeof AuthenticatedAffiliateRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
   '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
@@ -114,6 +115,7 @@ export interface FileRoutesById {
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/jogo': typeof AuthenticatedJogoRoute
   '/_authenticated/plataforma': typeof AuthenticatedPlataformaRoute
+  '/_authenticated/affiliate': typeof AuthenticatedAffiliateRoute
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
   '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
@@ -139,6 +141,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/jogo'
     | '/plataforma'
+    | '/affiliate'
     | '/admin'
     | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
@@ -152,6 +155,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin'
     | '/_authenticated/jogo'
     | '/_authenticated/plataforma'
+    | '/_authenticated/affiliate'
     | '/_authenticated/_admin/admin'
     | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
