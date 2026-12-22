@@ -1836,3 +1836,123 @@ button:active {
 .tray-heading {
   min-height: 20px;
 }
+
+/* Gameplay proportions: use the screen for cells, not empty SVG margins. */
+.screen-game {
+  padding: 16px 12px 12px;
+}
+.screen-game .scene-label {
+  position: absolute;
+  top: 72px;
+  left: 16px;
+  margin: 0;
+  font-size: 12px;
+}
+.screen-game .score-section {
+  flex-shrink: 0;
+  height: 70px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  position: relative;
+}
+.screen-game .score-value {
+  font-size: 46px;
+  letter-spacing: -2px;
+}
+.screen-game .score-subtitle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  margin: 0;
+  font-size: 10px;
+}
+.screen-game .board-area {
+  margin: 4px -6px;
+  min-height: 0;
+  flex: 1;
+}
+.screen-game .game-board {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
+  max-height: 100%;
+}
+.screen-game .board-halo {
+  width: 96%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 96%;
+}
+.screen-game .tray-heading {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.screen-game .piece-tray {
+  gap: 6px;
+}
+.screen-game .piece-slot {
+  height: 112px;
+  padding: 4px;
+  border-radius: 18px;
+}
+.screen-game .piece-art {
+  width: min(100%, var(--piece-width));
+  height: auto;
+  max-height: 100%;
+}
+.screen-game .game-hint {
+  margin-top: 8px;
+  font-size: 10px;
+}
+.screen-game .game-footer {
+  margin-top: 10px;
+  padding: 0;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .screen-game {
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 720px) and (max-width: 600px) {
+  .screen-game .score-section {
+    height: 50px;
+  }
+  .screen-game .score-value {
+    font-size: 36px;
+  }
+  .screen-game .scene-label {
+    top: calc(62px + env(safe-area-inset-top));
+    left: 12px;
+    font-size: 11px;
+  }
+  .screen-game .score-subtitle {
+    bottom: -2px;
+    min-height: 12px;
+    font-size: 9px;
+  }
+  .screen-game .piece-slot {
+    height: 100px;
+  }
+  .screen-game .game-hint {
+    display: none;
+  }
+}
+@media (max-height: 590px) and (max-width: 600px) {
+  .screen-game .score-section {
+    height: 44px;
+  }
+  .screen-game .tray-heading {
+    display: none;
+  }
+  .screen-game .piece-slot {
+    height: 96px;
+  }
+  .screen-game .game-footer {
+    margin-top: 8px;
+  }
+}

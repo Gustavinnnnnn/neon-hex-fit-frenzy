@@ -9,3 +9,7 @@
 - [x] Limpar a interface e ampliar peças e controles.
 - [x] Diminuir o tabuleiro e variar ângulos preservando o arraste.
 - [x] Verificar visualmente e testar toque nos novos ângulos.
+
+## Proporções de gameplay
+- [x] Ampliar células e peças, priorizando a largura e reduzindo espaços secundários.
+- [x] Verificar visual, toque e encaixe nas três orientações em telas pequenas.

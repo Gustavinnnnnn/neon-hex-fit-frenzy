@@ -442,7 +442,7 @@ export default function HexaGame() {
               <svg
                 ref={svgRef}
                 className="game-board"
-                viewBox="0 0 430 430"
+                viewBox="30 30 370 370"
                 aria-label="Tabuleiro hexagonal"
                 data-testid="board"
               >

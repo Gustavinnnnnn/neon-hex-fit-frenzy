@@ -89,18 +89,26 @@ export function Gem({
 export function PieceArt({ piece, angle = 0 }: { piece: Piece; angle?: number }) {
   const id = useId().replaceAll(":", "");
   const radians = (angle * Math.PI) / 180;
-  const points = piece.cells
-    .map(position)
-    .map((p) => ({
-      x: 215 + (p.x - 215) * Math.cos(radians) - (p.y - 215) * Math.sin(radians),
-      y: 215 + (p.x - 215) * Math.sin(radians) + (p.y - 215) * Math.cos(radians),
-    }));
+  const points = piece.cells.map(position).map((p) => ({
+    x: 215 + (p.x - 215) * Math.cos(radians) - (p.y - 215) * Math.sin(radians),
+    y: 215 + (p.x - 215) * Math.sin(radians) + (p.y - 215) * Math.cos(radians),
+  }));
   const minX = Math.min(...points.map((p) => p.x)) - SIZE - 7,
     minY = Math.min(...points.map((p) => p.y)) - SIZE - 7;
   const width = Math.max(...points.map((p) => p.x)) + SIZE + 7 - minX,
     height = Math.max(...points.map((p) => p.y)) + SIZE + 7 - minY;
   return (
-    <svg viewBox={`${minX} ${minY} ${width} ${height}`} className="piece-art" aria-hidden="true">
+    <svg
+      viewBox={`${minX} ${minY} ${width} ${height}`}
+      className="piece-art"
+      style={
+        {
+          "--piece-width": `${width}px`,
+          aspectRatio: `${width} / ${height}`,
+        } as React.CSSProperties
+      }
+      aria-hidden="true"
+    >
       <HexDefs id={id} />
       <g transform={`rotate(${angle} 215 215)`}>
         {piece.cells.map((c, i) => (
