@@ -415,3 +415,22 @@
     padding-right: 6px !important;
   }
 }
+
+
+/* Use the banner's real source dimensions; never crop its artwork. */
+.hexa-reference-home .platform-home-hero {
+  height: auto !important;
+  aspect-ratio: auto !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image {
+  height: auto !important;
+  aspect-ratio: auto !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image img,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
