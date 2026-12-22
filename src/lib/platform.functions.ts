@@ -5,7 +5,7 @@ import { accessSchema } from './admin-contract';
 export const getPlatform = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [profile, settings, banners, access, summary, wallet] = await Promise.all([
+    const [profile, settings, banners, access, summary, wallet, real] = await Promise.all([
       context.supabase
         .from("profiles")
         .select("id,display_name,tutorial_seen,created_at")
@@ -20,6 +20,7 @@ export const getPlatform = createServerFn({ method: "GET" })
         .select("credits")
         .eq("user_id", context.userId)
         .single(),
+      context.supabase.from("fin_accounts").select("available_cents,reserved_cents").eq("user_id", context.userId).maybeSingle(),
     ]);
     if (profile.error || wallet.error)
       throw new Error("Não foi possível carregar sua conta. Tente novamente.");
@@ -30,7 +31,7 @@ export const getPlatform = createServerFn({ method: "GET" })
       if (!signed.error) bannerImages.push({...banner,url:signed.data.signedUrl});
     }
     const personal = z.object({sessions:z.number(),rounds:z.number(),best:z.number(),deposits:z.number(),withdrawals:z.number(),referrals:z.number()}).parse(summary.data);
-    return { profile: profile.data, credits: wallet.data.credits, settings: settings.data, banners:bannerImages, access:accessSchema.parse(access.data), summary:personal, email:String(context.claims['email']??'') };
+    return { profile: profile.data, credits: wallet.data.credits, balance_cents: Number(real.data?.available_cents ?? 0), reserved_cents: Number(real.data?.reserved_cents ?? 0), settings: settings.data, banners:bannerImages, access:accessSchema.parse(access.data), summary:personal, email:String(context.claims['email']??'') };
   });
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

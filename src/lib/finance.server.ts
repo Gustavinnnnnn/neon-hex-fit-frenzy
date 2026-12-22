@@ -25,7 +25,7 @@ export const financeStore: Store = {
     must(await supabaseAdmin.rpc("fin_fail_deposit", { p_deposit: depositId, p_error: error, p_definitive: definitive }));
   },
   async applyPayment(payment, source) {
-    return must(
+    const outcome = must(
       await supabaseAdmin.rpc("fin_apply_payment", {
         p_provider_id: payment.id,
         p_status: payment.status,
@@ -37,9 +37,10 @@ export const financeStore: Store = {
         p_source: source,
       }),
     );
+    return outcome ?? "noop";
   },
   async withdrawalResult(withdrawalId, result, source) {
-    return must(
+    const outcome = must(
       await supabaseAdmin.rpc("fin_withdrawal_result", {
         p_id: withdrawalId as string,
         p_provider_id: (result.id || null) as string,
@@ -50,6 +51,7 @@ export const financeStore: Store = {
         p_source: source,
       }),
     );
+    return outcome ?? "noop";
   },
   async requeueWithdrawal(withdrawalId, error) {
     must(await supabaseAdmin.rpc("fin_withdrawal_requeue", { p_id: withdrawalId, p_error: error }));
@@ -58,7 +60,7 @@ export const financeStore: Store = {
     must(await supabaseAdmin.from("fin_withdrawals").update({ last_error: error.slice(0, 300), last_checked_at: new Date().toISOString() }).eq("id", withdrawalId).eq("status", "sending"));
   },
   async recordWebhook(event) {
-    return must(
+    const first = must(
       await supabaseAdmin.rpc("fin_record_webhook", {
         p_event_id: event.id,
         p_type: event.type,
@@ -67,6 +69,7 @@ export const financeStore: Store = {
         p_payload: event.payload as Json,
       }),
     );
+    return first === true;
   },
   async finishWebhook(eventId, status, detail) {
     must(await supabaseAdmin.from("fin_webhook_events").update({ status, detail, processed_at: new Date().toISOString() }).eq("event_id", eventId));
@@ -84,13 +87,13 @@ export const financeStore: Store = {
         .order("created_at")
         .limit(10),
     );
-    return [...pending, ...creating];
+    return [...(pending ?? []), ...(creating ?? [])];
   },
   async openWithdrawals(limit) {
     const columns = "id,status,amount_cents,key_type,pix_key,idempotency_key,provider_id";
     const processing = must(await supabaseAdmin.from("fin_withdrawals").select(columns).eq("status", "processing").order("created_at").limit(limit));
     const sending = must(await supabaseAdmin.from("fin_withdrawals").select(columns).eq("status", "sending").lt("updated_at", older(90)).order("created_at").limit(8));
-    return [...processing, ...sending];
+    return [...(processing ?? []), ...(sending ?? [])];
   },
 };
 

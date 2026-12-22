@@ -300,7 +300,7 @@ export default function AuthScreen() {
               Voltar para entrar
             </button>
           )}
-          <small className="demo-disclaimer">Somente créditos virtuais. Sem dinheiro real.</small>
+          <small className="demo-disclaimer">Depósitos e saques por Pix. Partidas em modo demonstração.</small>
         </section>
       </div>
     </main>

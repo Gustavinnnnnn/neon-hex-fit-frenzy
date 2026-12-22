@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizePixKey, PIX_KEY_TYPES } from "./money";
+import type { ReportRow } from "./admin-contract";
 
 // Mensagens que as operações do banco devolvem para o jogador; qualquer outra vira um aviso genérico.
 const KNOWN = [
@@ -70,22 +71,24 @@ export const checkDeposit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() }))
   .handler(async ({ context, data }) => {
-    const read = () => context.supabase.from("fin_deposits").select(DEPOSIT_COLUMNS).eq("id", data.id).eq("user_id", context.userId).single();
+    const read = async () => {
+      const result = await context.supabase.from("fin_deposits").select(DEPOSIT_COLUMNS).eq("id", data.id).eq("user_id", context.userId).single();
+      if (result.error) throw new Error("Cobrança não encontrada.");
+      return result.data;
+    };
     let row = await read();
-    if (row.error) throw new Error("Cobrança não encontrada.");
     // O webhook é o caminho principal; a consulta ao provedor é só uma rede de segurança, no máximo a cada 20 s.
-    const stale = !row.data.last_checked_at || Date.now() - new Date(row.data.last_checked_at).getTime() > 20000;
-    if (row.data.status === "pending" && row.data.provider_id && stale) {
+    const stale = !row.last_checked_at || Date.now() - new Date(row.last_checked_at).getTime() > 20000;
+    if (row.status === "pending" && row.provider_id && stale) {
       try {
         const { refreshDeposit } = await import("./finance.server");
-        await refreshDeposit(row.data.provider_id);
-        row = await read();
-        if (row.error) throw new Error("Cobrança não encontrada.");
+        await refreshDeposit(row.provider_id);
       } catch {
         // Mantém a situação conhecida; a próxima consulta ou o webhook atualiza.
       }
+      row = await read();
     }
-    const { provider_id: _provider, last_checked_at: _checked, ...deposit } = row.data;
+    const { provider_id: _provider, last_checked_at: _checked, ...deposit } = row;
     return deposit;
   });
 
@@ -207,7 +210,7 @@ export const getLimits = createServerFn({ method: "GET" })
     return result.data;
   });
 
-export type FinanceRow = Record<string, string | number | boolean | null | Record<string, unknown>>;
+export type FinanceRow = ReportRow;
 export type PeriodTotals = {
   deposits_cents: number;
   deposits_count: number;

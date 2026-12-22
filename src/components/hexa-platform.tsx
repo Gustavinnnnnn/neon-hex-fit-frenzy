@@ -28,6 +28,8 @@ import { LAYOUTS, layoutBounds } from "@/lib/hexa-engine";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import PlatformBanner from "./platform-banner";
 import HexaSupport from "./hexa-support";
+import { PixDeposit, PixWithdraw } from "./hexa-wallet";
+import { formatBRL } from "@/lib/money";
 import { claimReferral } from "@/lib/platform.functions";
 import beach from "@/assets/hexa-beach.asset.json";
 const api = getRouteApi("/_authenticated/plataforma");
@@ -46,6 +48,7 @@ export default function Platform() {
   const [invite, setInvite] = useState(!data.profile.tutorial_seen),
     [signingOut, setSigningOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [mode, setMode] = useState<"pix" | "demo">("pix");
   const requestId = useRef<string | null>(null);
   const referralFn = useServerFn(claimReferral);
   const referral = useMutation({mutationFn:referralFn,onSuccess:()=>qc.invalidateQueries({queryKey:["platform",userId]})});
@@ -143,10 +146,9 @@ export default function Platform() {
           <div className="wallet-pill">
             <Coins size={18} />
             <div>
-              <small>SALDO VIRTUAL</small>
-              <strong data-testid="wallet-balance">
-                {data.credits.toLocaleString("pt-BR")} <span>créditos</span>
-              </strong>
+              <small>SALDO</small>
+              <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
+              <em data-testid="demo-balance">{data.credits.toLocaleString("pt-BR")} créditos demo</em>
             </div>
           </div>
         </header>
@@ -214,7 +216,7 @@ export default function Platform() {
           <button onClick={() => open("invite")}><Users /><span>Indique</span></button>
           <button onClick={() => open("profile")}><UserRound /><span>Perfil</span></button>
         </nav>
-        <small className="platform-footer-note">Créditos virtuais · Sem dinheiro real</small>
+        <small className="platform-footer-note">Depósitos e saques por Pix · Partidas em demonstração</small>
       </div>
       <Dialog open={invite} onOpenChange={setInvite}>
         <DialogContent className="neon-dialog platform-dialog">
@@ -253,16 +255,20 @@ export default function Platform() {
           </div>
           <DialogTitle className="platform-dialog-title">
             {panel === "deposit"
-              ? "Depósito simulado"
+              ? mode === "pix" ? "Depositar por Pix" : "Depósito simulado"
               : panel === "withdraw"
-                ? "Saque simulado"
+                ? mode === "pix" ? "Sacar por Pix" : "Saque simulado"
                 : panel === "profile"
                   ? "Seu perfil neon"
                   : panel === "support" ? "Central de suporte" : "Convide para jogar"}
           </DialogTitle>
           <DialogDescription className="platform-dialog-description">
             {panel === "deposit" || panel === "withdraw"
-              ? "Apenas créditos de demonstração. Não usamos Pix, cartão ou conta bancária."
+              ? mode === "demo"
+                ? "Apenas créditos de demonstração, separados do seu saldo em reais."
+                : panel === "deposit"
+                  ? "Pague com o QR Code ou o código copia e cola. O saldo entra assim que o Pix é confirmado."
+                  : "Receba na sua chave Pix. Cada pedido passa por análise antes do envio."
               : panel === "profile"
                 ? "Seu espaço, do seu jeito."
                 : panel === "support" ? "Converse com a equipe e acompanhe suas respostas." : "Compartilhe o jogo com amigos. Não há bônus financeiro por indicação."}
@@ -270,8 +276,16 @@ export default function Platform() {
           {(panel === "deposit" || panel === "withdraw" || panel === "invite") && <PlatformBanner slot={panel} {...(banner(panel) ? {banner:banner(panel)!}: {})}/>}
           {panel === "support" && <Suspense fallback={<p>Carregando atendimento...</p>}><HexaSupport userId={userId}/></Suspense>}
           {(panel === "deposit" || panel === "withdraw") && (
+            <div className="wallet-mode" role="group" aria-label="Tipo de saldo">
+              <button type="button" className={mode === "pix" ? "active" : ""} aria-pressed={mode === "pix"} onClick={() => { setNote(""); setMode("pix"); }}>Pix · R$</button>
+              <button type="button" className={mode === "demo" ? "active" : ""} aria-pressed={mode === "demo"} onClick={() => { setNote(""); setMode("demo"); }}>Demonstração</button>
+            </div>
+          )}
+          {mode === "pix" && panel === "deposit" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixDeposit userId={userId} /></Suspense>}
+          {mode === "pix" && panel === "withdraw" && <Suspense fallback={<p className="pix-loading">Carregando sua carteira...</p>}><PixWithdraw userId={userId} /></Suspense>}
+          {mode === "demo" && (panel === "deposit" || panel === "withdraw") && (
             <form onSubmit={submitTransfer}>
-              <div className="panel-balance"><span>SALDO DISPONÍVEL</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
+              <div className="panel-balance"><span>CRÉDITOS DE DEMONSTRAÇÃO</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
               <label className="platform-form-label">
                 Quantidade de créditos
                 <div className="platform-input">
@@ -308,7 +322,7 @@ export default function Platform() {
           {panel === "profile" && (
             <>
               <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> {data.email || "Conta pessoal"}</span></div>
-              <div className="profile-details profile-stats"><div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Rodadas</span><strong>{data.summary?.rounds ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div><div><span>Indicações</span><strong>{data.summary?.referrals ?? 0}</strong></div></div>
+              <div className="profile-details profile-stats"><div><span>Saldo</span><strong>{formatBRL(data.balance_cents)}</strong></div><div><span>Em saque</span><strong>{formatBRL(data.reserved_cents)}</strong></div><div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div></div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();

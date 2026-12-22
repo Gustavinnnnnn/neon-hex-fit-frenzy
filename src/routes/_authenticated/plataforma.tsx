@@ -6,11 +6,11 @@ export const Route = createFileRoute("/_authenticated/plataforma")({
   head: () => ({
     meta: [
       { title: "HEXA NEON — Sua plataforma" },
-      { name: "description", content: "Seu jogo neon, perfil e créditos virtuais em um só lugar." },
+      { name: "description", content: "Seu jogo neon, perfil e carteira Pix em um só lugar." },
       { property: "og:title", content: "HEXA NEON — Sua plataforma" },
       {
         property: "og:description",
-        content: "Encaixe, combine e divirta-se. Somente créditos virtuais.",
+        content: "Encaixe, combine e divirta-se. Depósitos e saques por Pix.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

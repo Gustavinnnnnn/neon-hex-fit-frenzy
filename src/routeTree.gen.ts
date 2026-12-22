@@ -17,9 +17,9 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedJogoRouteImport } from './routes/_authenticated/jogo'
 import { Route as AuthenticatedPlataformaRouteImport } from './routes/_authenticated/plataforma'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
+import { Route as ApiPublicFinanceReconcileRouteImport } from './routes/api/public/finance-reconcile'
 import { Route as ApiPublicNyxpagWebhookRouteImport } from './routes/api/public/nyxpag-webhook'
 import { Route as ApiPublicSystemCheckRouteImport } from './routes/api/public/system-check'
-import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,6 +59,12 @@ const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const ApiPublicFinanceReconcileRoute =
+  ApiPublicFinanceReconcileRouteImport.update({
+    id: '/api/public/finance-reconcile',
+    path: '/api/public/finance-reconcile',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicNyxpagWebhookRoute = ApiPublicNyxpagWebhookRouteImport.update({
   id: '/api/public/nyxpag-webhook',
   path: '/api/public/nyxpag-webhook',
@@ -69,12 +75,6 @@ const ApiPublicSystemCheckRoute = ApiPublicSystemCheckRouteImport.update({
   path: '/api/public/system-check',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiWorkflowsWorkflowIdStepsRoute =
-  ApiWorkflowsWorkflowIdStepsRouteImport.update({
-    id: '/api/workflows/$workflowId/steps',
-    path: '/api/workflows/$workflowId/steps',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,9 +83,9 @@ export interface FileRoutesByFullPath {
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
   '/api/public/system-check': typeof ApiPublicSystemCheckRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,9 +94,9 @@ export interface FileRoutesByTo {
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
   '/api/public/system-check': typeof ApiPublicSystemCheckRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -108,9 +108,9 @@ export interface FileRoutesById {
   '/_authenticated/jogo': typeof AuthenticatedJogoRoute
   '/_authenticated/plataforma': typeof AuthenticatedPlataformaRoute
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/finance-reconcile': typeof ApiPublicFinanceReconcileRoute
   '/api/public/nyxpag-webhook': typeof ApiPublicNyxpagWebhookRoute
   '/api/public/system-check': typeof ApiPublicSystemCheckRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,9 +121,9 @@ export interface FileRouteTypes {
     | '/jogo'
     | '/plataforma'
     | '/admin'
+    | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
     | '/api/public/system-check'
-    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -132,9 +132,9 @@ export interface FileRouteTypes {
     | '/jogo'
     | '/plataforma'
     | '/admin'
+    | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
     | '/api/public/system-check'
-    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
@@ -145,9 +145,9 @@ export interface FileRouteTypes {
     | '/_authenticated/jogo'
     | '/_authenticated/plataforma'
     | '/_authenticated/_admin/admin'
+    | '/api/public/finance-reconcile'
     | '/api/public/nyxpag-webhook'
     | '/api/public/system-check'
-    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,9 +155,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicFinanceReconcileRoute: typeof ApiPublicFinanceReconcileRoute
   ApiPublicNyxpagWebhookRoute: typeof ApiPublicNyxpagWebhookRoute
   ApiPublicSystemCheckRoute: typeof ApiPublicSystemCheckRoute
-  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -218,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/api/public/finance-reconcile': {
+      id: '/api/public/finance-reconcile'
+      path: '/api/public/finance-reconcile'
+      fullPath: '/api/public/finance-reconcile'
+      preLoaderRoute: typeof ApiPublicFinanceReconcileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/nyxpag-webhook': {
       id: '/api/public/nyxpag-webhook'
       path: '/api/public/nyxpag-webhook'
@@ -230,13 +237,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/system-check'
       fullPath: '/api/public/system-check'
       preLoaderRoute: typeof ApiPublicSystemCheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/workflows/$workflowId/steps': {
-      id: '/api/workflows/$workflowId/steps'
-      path: '/api/workflows/$workflowId/steps'
-      fullPath: '/api/workflows/$workflowId/steps'
-      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -276,9 +276,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicFinanceReconcileRoute: ApiPublicFinanceReconcileRoute,
   ApiPublicNyxpagWebhookRoute: ApiPublicNyxpagWebhookRoute,
   ApiPublicSystemCheckRoute: ApiPublicSystemCheckRoute,
-  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
