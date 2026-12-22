@@ -32,9 +32,9 @@ export const getDemoAccounts = createServerFn({ method: 'GET' })
       supabaseAdmin.from('demo_wallets').select('user_id,credits').in('user_id', ids),
       supabaseAdmin.from('game_sessions').select('user_id,score,rounds,created_at').in('user_id', ids).order('created_at', { ascending: false }).limit(2000),
     ]);
-    const authMap = new Map((authUsers.data?.users ?? []).map((u: any) => [u.id, u]));
-    const profileMap = new Map((profiles.data ?? []).map((p: any) => [p.id, p]));
-    const walletMap = new Map((wallets.data ?? []).map((w: any) => [w.user_id, w]));
+    const authMap = new Map<string, any>((authUsers.data?.users ?? []).map((u: any): [string, any] => [u.id, u]));
+    const profileMap = new Map<string, any>((profiles.data ?? []).map((p: any): [string, any] => [p.id, p]));
+    const walletMap = new Map<string, any>((wallets.data ?? []).map((w: any): [string, any] => [w.user_id, w]));
     const sessionMap = new Map<string, any[]>();
     for (const s of sessions.data ?? []) sessionMap.set(s.user_id, [...(sessionMap.get(s.user_id) ?? []), s]);
     return (accounts.data ?? []).map((a: any) => {
