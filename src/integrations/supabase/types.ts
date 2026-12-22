@@ -93,6 +93,381 @@ export type Database = {
           },
         ]
       }
+      fin_accounts: {
+        Row: {
+          available_cents: number
+          reserved_cents: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_cents?: number
+          reserved_cents?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available_cents?: number
+          reserved_cents?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          detail: NonNullable<Json>
+          id: number
+          ref: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: never
+          ref?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: never
+          ref?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      fin_deposits: {
+        Row: {
+          amount_cents: number
+          copy_paste: string | null
+          created_at: string
+          expires_at: string | null
+          fee_cents: number | null
+          id: string
+          idempotency_key: string
+          last_checked_at: string | null
+          last_error: string | null
+          net_cents: number | null
+          paid_at: string | null
+          provider: string
+          provider_id: string | null
+          refunded_cents: number
+          request_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          copy_paste?: string | null
+          created_at?: string
+          expires_at?: string | null
+          fee_cents?: number | null
+          id?: string
+          idempotency_key: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          net_cents?: number | null
+          paid_at?: string | null
+          provider?: string
+          provider_id?: string | null
+          refunded_cents?: number
+          request_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          copy_paste?: string | null
+          created_at?: string
+          expires_at?: string | null
+          fee_cents?: number | null
+          id?: string
+          idempotency_key?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          net_cents?: number | null
+          paid_at?: string | null
+          provider?: string
+          provider_id?: string | null
+          refunded_cents?: number
+          request_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_deposits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_ledger: {
+        Row: {
+          available_after: number
+          available_delta: number
+          created_at: string
+          entry_type: string
+          id: number
+          ref_id: string
+          ref_type: string
+          reserved_after: number
+          reserved_delta: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_after: number
+          available_delta: number
+          created_at?: string
+          entry_type: string
+          id?: never
+          ref_id: string
+          ref_type: string
+          reserved_after: number
+          reserved_delta: number
+          user_id: string
+        }
+        Update: {
+          available_after?: number
+          available_delta?: number
+          created_at?: string
+          entry_type?: string
+          id?: never
+          ref_id?: string
+          ref_type?: string
+          reserved_after?: number
+          reserved_delta?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_reconciliations: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          deposits_checked: number
+          detail: string
+          fixed: number
+          id: string
+          origin: string
+          status: string
+          withdrawals_checked: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          deposits_checked?: number
+          detail?: string
+          fixed?: number
+          id?: string
+          origin: string
+          status: string
+          withdrawals_checked?: number
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          deposits_checked?: number
+          detail?: string
+          fixed?: number
+          id?: string
+          origin?: string
+          status?: string
+          withdrawals_checked?: number
+        }
+        Relationships: []
+      }
+      fin_webhook_events: {
+        Row: {
+          delivery_id: string | null
+          detail: string
+          event_id: string
+          event_type: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          provider_ref: string | null
+          received_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id?: string | null
+          detail?: string
+          event_id: string
+          event_type: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          provider_ref?: string | null
+          received_at?: string
+          status?: string
+        }
+        Update: {
+          delivery_id?: string | null
+          detail?: string
+          event_id?: string
+          event_type?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          provider_ref?: string | null
+          received_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      fin_withdrawal_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          detail: string
+          from_status: string | null
+          id: number
+          to_status: string
+          user_id: string
+          withdrawal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string
+          from_status?: string | null
+          id?: never
+          to_status: string
+          user_id: string
+          withdrawal_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string
+          from_status?: string | null
+          id?: never
+          to_status?: string
+          user_id?: string
+          withdrawal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_withdrawal_events_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "fin_withdrawals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_withdrawals: {
+        Row: {
+          amount_cents: number
+          completed_at: string | null
+          created_at: string
+          end_to_end_id: string | null
+          failure_reason: string | null
+          id: string
+          idempotency_key: string
+          key_type: string
+          last_checked_at: string | null
+          last_error: string | null
+          pix_key: string
+          provider: string
+          provider_fee_cents: number | null
+          provider_id: string | null
+          request_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          completed_at?: string | null
+          created_at?: string
+          end_to_end_id?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key: string
+          key_type: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          pix_key: string
+          provider?: string
+          provider_fee_cents?: number | null
+          provider_id?: string | null
+          request_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          completed_at?: string | null
+          created_at?: string
+          end_to_end_id?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key?: string
+          key_type?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          pix_key?: string
+          provider?: string
+          provider_fee_cents?: number | null
+          provider_id?: string | null
+          request_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_withdrawals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_sessions: {
         Row: {
           created_at: string
@@ -228,6 +603,10 @@ export type Database = {
       site_settings: {
         Row: {
           id: number
+          max_deposit_cents: number
+          max_withdrawal_cents: number
+          min_deposit_cents: number
+          min_withdrawal_cents: number
           site_name: string
           tagline: string
           updated_at: string
@@ -235,12 +614,20 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: number
+          max_deposit_cents?: number
+          max_withdrawal_cents?: number
+          min_deposit_cents?: number
+          min_withdrawal_cents?: number
           site_name?: string
           tagline?: string
           updated_at?: string
         }
         Update: {
           id?: number
+          max_deposit_cents?: number
+          max_withdrawal_cents?: number
+          min_deposit_cents?: number
+          min_withdrawal_cents?: number
           site_name?: string
           tagline?: string
           updated_at?: string
@@ -383,6 +770,190 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fin_admin_report: {
+        Args: {
+          bucket?: string
+          days?: number
+          page_number?: number
+          search_text?: string
+          section: string
+          status_filter?: string
+        }
+        Returns: Json
+      }
+      fin_apply_payment: {
+        Args: {
+          p_amount: number
+          p_fee: number
+          p_net: number
+          p_paid_at: string
+          p_provider_id: string
+          p_refunded: number
+          p_source: string
+          p_status: string
+        }
+        Returns: string
+      }
+      fin_attach_charge: {
+        Args: {
+          p_copy: string
+          p_deposit: string
+          p_expires: string
+          p_provider_id: string
+        }
+        Returns: undefined
+      }
+      fin_cancel_withdrawal: { Args: { p_id: string }; Returns: undefined }
+      fin_create_deposit: {
+        Args: { p_amount: number; p_request: string }
+        Returns: {
+          amount_cents: number
+          copy_paste: string | null
+          created_at: string
+          expires_at: string | null
+          fee_cents: number | null
+          id: string
+          idempotency_key: string
+          last_checked_at: string | null
+          last_error: string | null
+          net_cents: number | null
+          paid_at: string | null
+          provider: string
+          provider_id: string | null
+          refunded_cents: number
+          request_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fin_deposits"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      fin_fail_deposit: {
+        Args: { p_definitive: boolean; p_deposit: string; p_error: string }
+        Returns: undefined
+      }
+      fin_move: {
+        Args: {
+          p_avail: number
+          p_ref: string
+          p_ref_type: string
+          p_res: number
+          p_type: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      fin_period_totals: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      fin_record_webhook: {
+        Args: {
+          p_delivery: string
+          p_event_id: string
+          p_payload: Json
+          p_ref: string
+          p_type: string
+        }
+        Returns: boolean
+      }
+      fin_request_withdrawal: {
+        Args: {
+          p_amount: number
+          p_key: string
+          p_key_type: string
+          p_request: string
+        }
+        Returns: {
+          amount_cents: number
+          completed_at: string | null
+          created_at: string
+          end_to_end_id: string | null
+          failure_reason: string | null
+          id: string
+          idempotency_key: string
+          key_type: string
+          last_checked_at: string | null
+          last_error: string | null
+          pix_key: string
+          provider: string
+          provider_fee_cents: number | null
+          provider_id: string | null
+          request_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fin_withdrawals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      fin_review_withdrawal: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: {
+          amount_cents: number
+          completed_at: string | null
+          created_at: string
+          end_to_end_id: string | null
+          failure_reason: string | null
+          id: string
+          idempotency_key: string
+          key_type: string
+          last_checked_at: string | null
+          last_error: string | null
+          pix_key: string
+          provider: string
+          provider_fee_cents: number | null
+          provider_id: string | null
+          request_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fin_withdrawals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      fin_update_limits: {
+        Args: {
+          p_max_dep: number
+          p_max_wd: number
+          p_min_dep: number
+          p_min_wd: number
+        }
+        Returns: undefined
+      }
+      fin_withdrawal_requeue: {
+        Args: { p_error: string; p_id: string }
+        Returns: undefined
+      }
+      fin_withdrawal_result: {
+        Args: {
+          p_e2e: string
+          p_fee: number
+          p_id: string
+          p_provider_id: string
+          p_reason: string
+          p_source: string
+          p_status: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["hexa_role"]
