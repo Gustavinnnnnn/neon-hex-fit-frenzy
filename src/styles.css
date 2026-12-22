@@ -3343,3 +3343,14 @@ button:active {
   .platform-fixed .platform-game-card .platform-home-cta {margin-left:13px !important;margin-right:13px !important;}
   .platform-home-header .platform-site-brand .brand-name {font-size:17px !important;}
 }
+
+
+/* Reduce perceived input latency in the game without removing feedback. */
+.game-board { animation-duration: 0.18s; }
+.piece-slot { animation-duration: 0.12s; }
+.piece-slot:nth-child(2), .piece-slot:nth-child(3) { animation-delay: 0s; }
+.board-turn { animation-duration: 0.14s !important; }
+.drag-piece { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .game-board, .piece-slot, .board-turn, .drag-piece { animation: none !important; transition: none !important; }
+}
