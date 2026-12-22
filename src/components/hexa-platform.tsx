@@ -172,6 +172,7 @@ function Platform() {
           <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button></>}
           <Link className="platform-nav-play" to="/jogo" search={{ mode: "tutorial" }} aria-label="Jogar"><Play fill="currentColor" aria-hidden="true"/><span>Jogar</span></Link>
           <button onClick={() => open("invite")}><Users/><span>Indique</span></button>
+          <Link className="platform-nav-play" to="/affiliate"><Share2/><span>Afiliado</span></Link>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
       </div>
