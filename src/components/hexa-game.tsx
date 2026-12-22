@@ -1,8 +1,12 @@
 import {
+  memo,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -30,7 +34,7 @@ import {
   Hand,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Brand, Gem, HexDefs, PieceArt } from "@/components/hexa-art";
+import { Brand, Gem, GemRing, HexDefs, PieceArt } from "@/components/hexa-art";
 import {
   CENTER,
   LAYOUTS,
@@ -44,10 +48,12 @@ import {
   place,
   position,
   stageForScore,
+  stageObstacles,
   stageTarget,
   targets,
   type Board,
   type Hex,
+  type Layout,
   type Piece,
 } from "@/lib/hexa-engine";
 
@@ -128,6 +134,10 @@ function createHoverStore(): HoverStore {
   };
 }
 const noHover = () => null;
+const cellOf = (k: string): Hex => {
+  const [q, r] = k.split(",").map(Number);
+  return { q: q ?? 0, r: r ?? 0 };
+};
 const PreviewLayer = memo(function PreviewLayer({
   store,
   piece,
@@ -160,14 +170,12 @@ const PreviewLayer = memo(function PreviewLayer({
 const BoardCells = memo(function BoardCells({
   layout,
   board,
-  placed,
   targetKey,
   pickable,
   onPick,
 }: {
   layout: Layout;
   board: Board;
-  placed: string[];
   targetKey: string | null;
   pickable: boolean;
   onPick: (cell: Hex) => void;
@@ -196,7 +204,7 @@ const BoardCells = memo(function BoardCells({
               cell={c}
               id="board"
               {...(color ? { color } : {})}
-              className={`${placed.includes(k) ? "just-placed" : ""} ${targetKey === k ? "tutorial-target" : ""}`}
+              className={targetKey === k ? "tutorial-target" : ""}
             />
           </g>
         );
@@ -259,6 +267,7 @@ export default function HexaGame({
   const svgRef = useRef<SVGSVGElement>(null),
     dragRef = useRef<Drag | null>(null);
   const boardGroupRef = useRef<SVGGElement>(null);
+  const fxRef = useRef<SVGSVGElement>(null);
   const dragFrame = useRef<number | null>(null);
   const dragMatrix = useRef<DOMMatrix | null>(null);
   const dragScaleRef = useRef(0.7);
@@ -453,6 +462,7 @@ export default function HexaGame({
     if (ended || paused || settings || help) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    syncFx();
     dragMatrix.current = boardGroupRef.current?.getScreenCTM()?.inverse() ?? null;
     const matrix = svgRef.current?.getScreenCTM();
     dragScaleRef.current = matrix ? Math.hypot(matrix.a, matrix.b) : 0.7;
@@ -523,6 +533,28 @@ export default function HexaGame({
   const turn = (dynamicScenes ? round - 1 : 0) + sceneOffset;
   const angle = layout.angles[turn % layout.angles.length] ?? 0;
   const box = useMemo(() => layoutBounds(layout.cells, angle), [layout, angle]);
+  /* Effects and the drag preview paint on their own layer, so the board itself is not redrawn. */
+  const syncFx = useCallback(() => {
+    const base = svgRef.current,
+      fx = fxRef.current,
+      area = base?.parentElement;
+    if (!base || !fx || !area) return;
+    const a = area.getBoundingClientRect(),
+      b = base.getBoundingClientRect();
+    fx.style.left = `${b.left - a.left}px`;
+    fx.style.top = `${b.top - a.top}px`;
+    fx.style.width = `${b.width}px`;
+    fx.style.height = `${b.height}px`;
+  }, []);
+  useLayoutEffect(() => {
+    syncFx();
+    const base = svgRef.current;
+    if (!base?.parentElement || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncFx);
+    observer.observe(base);
+    observer.observe(base.parentElement);
+    return () => observer.disconnect();
+  }, [syncFx, screen, box]);
   const dragScale = dragScaleRef.current;
   function dragTransform(value: Drag) {
     const scale = dragScaleRef.current;
@@ -691,11 +723,19 @@ export default function HexaGame({
                   <BoardCells
                     layout={layout}
                     board={board}
-                    placed={placed}
                     targetKey={targetKey}
                     pickable={Boolean(active)}
                     onPick={onPick}
                   />
+                </g>
+              </svg>
+              <svg
+                ref={fxRef}
+                className="board-fx"
+                viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+                aria-hidden="true"
+              >
+                <g transform={`rotate(${angle} 215 215)`}>
                   <PreviewLayer store={hover} piece={active ?? null} board={board} layout={layout} />
                   {burst &&
                     Object.entries(burst.removed).map(([k, color]) => {
@@ -724,6 +764,9 @@ export default function HexaGame({
                         </g>
                       );
                     })}
+                  {placed.map((k) => (
+                    <GemRing key={k} cell={cellOf(k)} className="placed-ring" />
+                  ))}
                 </g>
               </svg>
               {burst && (
@@ -956,7 +999,7 @@ export default function HexaGame({
             </li>
           </ol>
           <p className="help-end">
-            A cada fase o tabuleiro muda de formato. A partida termina quando nenhuma peça cabe.
+            A cada fase o tabuleiro muda de formato, já começa com blocos travados e as peças ficam maiores. A partida termina quando nenhuma peça cabe.
           </p>
           <button className="play-button" onClick={() => setHelp(false)}>
             ENTENDI <ArrowRight size={18} />

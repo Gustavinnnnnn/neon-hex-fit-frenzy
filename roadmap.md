@@ -46,3 +46,9 @@ Verificação pendente: entrada com Google/Lovable exige interação com os serv
 - [ ] Testar acesso, permissões, dados, painéis e jogabilidade.
 - [ ] Pagamentos reais e bloqueio por IP aguardam definição e integração segura.
 - [ ] Avaliar provedor compatível para apostas com dinheiro real; depende de regras, elegibilidade e credenciais.
+
+## Ajustes de carteira e derrota
+- [ ] Compactar e centralizar painéis de Depósito e Saque no celular.
+- [ ] Tirar o atraso do arraste e do encaixe.
+- [ ] Derrota: fases com blocos travados e peças maiores.
+- [ ] Pedir as chaves da NyxPag e informar o link do webhook.
