@@ -82,3 +82,25 @@ for each row execute function public.hexa_reject_demo_finance();
 
 -- The DEMO section is part of user administration and inherits the existing
 -- server-side users permission; no new client-controlled role is introduced.
+
+
+-- Keep demo profiles and game sessions out of financial activity totals.
+create or replace function public.fin_period_totals(p_from timestamptz,p_to timestamptz)
+returns jsonb language sql stable security definer set search_path=public as $$
+  select jsonb_build_object(
+    'deposits_cents',(select coalesce(sum(amount_cents-refunded_cents),0) from public.fin_deposits where status in ('paid','refunded') and paid_at>=p_from and paid_at<p_to),
+    'deposits_count',(select count(*) from public.fin_deposits where status in ('paid','refunded') and paid_at>=p_from and paid_at<p_to),
+    'withdrawals_cents',(select coalesce(sum(amount_cents),0) from public.fin_withdrawals where status='completed' and completed_at>=p_from and completed_at<p_to),
+    'withdrawals_count',(select count(*) from public.fin_withdrawals where status='completed' and completed_at>=p_from and completed_at<p_to),
+    'fees_cents',(select coalesce(sum(fee_cents),0) from public.fin_deposits where status in ('paid','refunded') and paid_at>=p_from and paid_at<p_to)+(select coalesce(sum(provider_fee_cents),0) from public.fin_withdrawals where status='completed' and completed_at>=p_from and completed_at<p_to),
+    'charges_created',(select count(*) from public.fin_deposits where created_at>=p_from and created_at<p_to),
+    'declined_deposits',(select count(*) from public.fin_deposits where status in ('expired','failed') and created_at>=p_from and created_at<p_to),
+    'declined_withdrawals',(select count(*) from public.fin_withdrawals where status in ('failed','rejected') and updated_at>=p_from and updated_at<p_to),
+    'new_users',(select count(*) from public.profiles p where p.created_at>=p_from and p.created_at<p_to and not public.hexa_is_demo(p.id)),
+    'new_depositors',(select count(*) from public.profiles p where p.created_at>=p_from and p.created_at<p_to and not public.hexa_is_demo(p.id) and exists(select 1 from public.fin_deposits f where f.user_id=p.id and f.status in ('paid','refunded'))),
+    'depositors',(select count(distinct user_id) from public.fin_deposits where status in ('paid','refunded') and paid_at>=p_from and paid_at<p_to),
+    'active_users',(select count(*) from (select user_id from public.game_sessions where created_at>=p_from and created_at<p_to and not public.hexa_is_demo(user_id) union select user_id from public.fin_deposits where created_at>=p_from and created_at<p_to union select user_id from public.fin_withdrawals where created_at>=p_from and created_at<p_to) a),
+    'sessions',(select count(*) from public.game_sessions where mode='game' and created_at>=p_from and created_at<p_to and not public.hexa_is_demo(user_id))
+  )
+$$;
+revoke all on function public.fin_period_totals(timestamptz,timestamptz) from public,anon,authenticated;
