@@ -114,7 +114,7 @@ export function verifyNyxPagWebhookSignature(
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
-/** Confirms that the configured API key is accepted by NyxPag. */
+/** Confirms that the configured API key is accepted using the documented balance endpoint. */
 export function pingNyxPag() {
-  return request<{ ok?: boolean; [key: string]: unknown }>('/ping');
+  return request<NyxPagBalance>('/balance');
 }
