@@ -12,12 +12,15 @@ import {
 } from "lucide-react";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { trackAffiliateClick } from "@/lib/affiliate.functions";
 import { lovable } from "@/integrations/lovable";
 import { Brand, Gem, HexDefs } from "@/components/hexa-art";
 import { Button } from "@/components/ui/button";
 import beach from "@/assets/hexa-beach.asset.json";
 export default function AuthScreen() {
   const navigate = useNavigate();
+  const trackClick = useServerFn(trackAffiliateClick);
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
@@ -26,6 +29,8 @@ export default function AuthScreen() {
     [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
+    const affiliateCode=new URLSearchParams(window.location.search).get("af");
+    if(affiliateCode && /^[A-Z0-9]{4,20}$/i.test(affiliateCode)) { sessionStorage.setItem("hexa-affiliate-code",affiliateCode.toUpperCase()); void trackClick({data:{code:affiliateCode.toUpperCase()}}).catch(()=>{}); }
     const referrer=new URLSearchParams(window.location.search).get("convite");
     if(referrer && /^[0-9a-f-]{36}$/i.test(referrer)) sessionStorage.setItem("hexa-referrer",referrer);
     void supabase.auth.getSession().then(({ data }) => {
@@ -59,7 +64,7 @@ export default function AuthScreen() {
           },
         });
         if (error) throw error;
-        if (data.session) await navigate({ to: "/plataforma" });
+        if (data.session) { const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");} await navigate({ to: "/plataforma" }); }
         else setNotice("Cadastro criado. Entre na sua conta para começar a jogar.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -67,6 +72,7 @@ export default function AuthScreen() {
           setError("Não foi possível entrar. Confira o e-mail e a senha informados.");
           return;
         }
+        const code=sessionStorage.getItem("hexa-affiliate-code"); if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
         await navigate({ to: "/plataforma" });
       }
     } catch {
