@@ -30,7 +30,7 @@ export default function DemoAccountsArea() {
 
   return <section className="admin-card admin-demo-accounts">
     <div className="admin-card-heading"><div><h2>Contas DEMO</h2><p>Crie logins de demonstração e controle créditos virtuais, validade e acesso.</p></div>
-      <button type="button" className="admin-primary" aria-expanded={createOpen} onClick={() => { setNotice(''); setCreateOpen(v => !v); }}><Plus size={18}/> {createOpen ? 'Fechar cadastro' : 'Criar conta DEMO'}</button>
+      <button type="button" className="admin-primary" aria-expanded={createOpen} disabled={!createOpen && (query.isError || query.isLoading)} onClick={() => { setNotice(''); setCreateOpen(v => !v); }}><Plus size={18}/> {createOpen ? 'Fechar cadastro' : 'Criar conta DEMO'}</button>
     </div>
     <div className="admin-demo-warning"><ShieldAlert size={18}/><span>Estas contas jogam normalmente, mas não podem depositar, sacar ou movimentar Pix. Os créditos são exclusivamente virtuais.</span></div>
     {notice && <p className="admin-notice" role="status">{notice}</p>}
