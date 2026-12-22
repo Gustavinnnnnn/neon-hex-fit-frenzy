@@ -2867,3 +2867,129 @@ button:active {
  .platform-home-amounts button {min-height:43px;font-size:14px;}
  .platform-home-nav button {font-size:10px;}
 }
+
+
+/* Layout correction: content must flow naturally and scroll above the fixed bottom navigation. */
+.platform-fixed {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(10px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
+  overscroll-behavior-y: contain;
+}
+.platform-fixed .platform-shell {
+  width: min(100%, 520px);
+  height: auto;
+  min-height: calc(100dvh - 124px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.platform-home-header {
+  min-height: 58px;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0,1fr) auto auto;
+}
+.platform-home-header .platform-site-brand {overflow:visible;}
+.platform-home-header .platform-site-brand .brand {width:112px;max-width:112px;flex:0 0 112px;}
+.platform-home-balance {min-width:0;max-width:190px;}
+.platform-home-balance em {display:block;line-height:1.25;}
+.platform-home-card {
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 0 16px;
+  overflow: hidden;
+}
+.platform-home-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-height: 0;
+  gap: 0;
+}
+.platform-home-hero .platform-banner-image {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 0;
+}
+.platform-home-hero .platform-banner-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+.platform-home-hero .platform-demo-live {
+  position: static;
+  align-self: flex-end;
+  margin: -13px 12px 0 0;
+  z-index: 1;
+  padding: 7px 10px;
+  font-size: 9px;
+}
+.platform-home-bet {flex:0 0 auto;padding:0 18px;gap:10px;}
+.platform-home-amounts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+.platform-home-input {flex:0 0 auto;width:100%;min-height:58px;}
+.platform-home-reward {flex:0 0 auto;min-height:0;margin:0 18px;padding:13px 12px;}
+.platform-home-reward strong {overflow-wrap:anywhere;}
+.platform-home-cta {flex:0 0 auto;width:calc(100% - 36px);margin:0 18px!important;min-height:58px!important;}
+.platform-home-nav {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(520px,calc(100% - 28px));
+  height: 72px;
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  padding: 5px 4px;
+  background: rgba(4,9,25,.97);
+  border: 1px solid rgba(73,105,163,.42);
+  box-shadow: 0 8px 28px #0008;
+  backdrop-filter: blur(18px);
+}
+.platform-home-nav button {min-width:0;justify-content:center;gap:4px;padding:4px 0;font-size:10px;white-space:nowrap;}
+.platform-home-nav button svg {width:23px;height:23px;}
+.platform-home-nav-main {transform:none;}
+.platform-home-nav-icon {width:48px;height:48px;margin-top:-24px;flex:0 0 48px;}
+.platform-fixed .platform-footer-note {
+  position: static;
+  margin: 0;
+  padding: 0 0 4px;
+  text-align: center;
+  font-size: 9px;
+}
+@media(max-width:390px) {
+  .platform-fixed {padding-left:10px;padding-right:10px;}
+  .platform-fixed .platform-shell {gap:9px;}
+  .platform-home-header {gap:7px;min-height:52px;}
+  .platform-home-header .platform-site-brand .brand {width:90px;max-width:90px;flex-basis:90px;}
+  .platform-home-balance {max-width:150px;}
+  .platform-home-balance strong {font-size:18px;}
+  .platform-home-balance em {font-size:8px;}
+  .platform-home-avatar {width:42px;height:42px;}
+  .platform-home-card {gap:11px;}
+  .platform-home-bet {padding:0 13px;}
+  .platform-home-amounts {gap:7px;}
+  .platform-home-amounts button {min-height:46px;font-size:14px;}
+  .platform-home-reward {margin:0 13px;}
+  .platform-home-cta {width:calc(100% - 26px);margin:0 13px!important;}
+  .platform-home-nav {width:calc(100% - 20px);}
+  .platform-home-nav button {font-size:9px;}
+}
