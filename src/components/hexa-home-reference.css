@@ -1,0 +1,426 @@
+/* HEXA WIN — green neon home inspired by the approved mobile reference. */
+.hexa-reference-home {
+  --hexa-green: #42f51b;
+  --hexa-green-bright: #18f000;
+  --hexa-ink: #03070c;
+  --hexa-panel: rgba(5, 11, 18, .94);
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(0, 105, 32, .15), transparent 54%),
+    #02060a;
+}
+.hexa-reference-home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: .7;
+  background:
+    linear-gradient(132deg, transparent 0 38%, rgba(38, 255, 0, .08) 38.2%, transparent 39% 100%),
+    linear-gradient(310deg, transparent 0 72%, rgba(0, 224, 80, .07) 72.2%, transparent 73% 100%);
+}
+.hexa-reference-home .platform-scene {
+  opacity: .13;
+  filter: saturate(.65) hue-rotate(45deg);
+}
+.hexa-reference-home .platform-shell {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 520px) !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  margin: 0 auto;
+  padding: max(13px, env(safe-area-inset-top)) 15px max(10px, env(safe-area-inset-bottom)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: clamp(9px, 1.55dvh, 15px) !important;
+}
+.hexa-reference-home .hexa-reference-header {
+  flex: 0 0 auto;
+  min-height: clamp(53px, 7.5dvh, 72px) !important;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.hexa-reference-home .platform-site-brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.hexa-reference-home .platform-site-brand .brand {
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+  gap: 7px !important;
+}
+.hexa-reference-home .platform-site-brand .brand-mark {
+  width: clamp(38px, 10vw, 52px) !important;
+  height: clamp(38px, 10vw, 52px) !important;
+  flex: 0 0 auto !important;
+  filter: drop-shadow(0 0 9px rgba(54, 255, 18, .35));
+}
+.hexa-reference-home .platform-site-brand .brand-name {
+  font-size: clamp(22px, 6vw, 31px) !important;
+  font-style: italic;
+  font-weight: 950;
+  letter-spacing: -.055em !important;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px #000;
+}
+.hexa-reference-home .platform-site-brand .brand-name span {
+  color: var(--hexa-green) !important;
+  margin-left: 5px;
+}
+.hexa-reference-home .hexa-reference-balance {
+  flex: 0 0 auto;
+  min-width: 126px;
+  max-width: 170px;
+  min-height: 57px;
+  padding: 8px 11px 8px 14px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  border: 1px solid rgba(86, 111, 145, .48) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(9, 16, 26, .98), rgba(2, 7, 13, .98)) !important;
+  box-shadow: 0 5px 18px #0008, inset 0 0 18px rgba(45, 255, 0, .035);
+}
+.hexa-reference-home .hexa-reference-balance small {
+  display: block;
+  color: #d8e0ed !important;
+  font-size: 10px !important;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-align: center;
+}
+.hexa-reference-home .hexa-reference-balance strong {
+  display: block;
+  color: var(--hexa-green) !important;
+  font-size: clamp(18px, 4.8vw, 23px) !important;
+  line-height: 1.2;
+  font-weight: 950;
+  white-space: nowrap;
+  text-shadow: 0 0 13px rgba(53, 255, 17, .25);
+}
+.hexa-reference-home .hexa-reference-balance > svg {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  color: var(--hexa-green);
+  stroke-width: 2.5;
+}
+.hexa-reference-home .hexa-notification {
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #f3f6fb;
+}
+.hexa-reference-home .hexa-notification svg { width: 27px; height: 27px; stroke-width: 1.8; }
+.hexa-reference-home .hexa-notification i {
+  position: absolute;
+  top: 4px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff3b3b;
+  box-shadow: 0 0 10px #ff3838;
+}
+.hexa-reference-home .platform-home-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(9px, 1.5dvh, 14px) !important;
+  overflow: hidden !important;
+  padding: 0 0 14px !important;
+  border: 1px solid rgba(58, 244, 31, .52) !important;
+  border-radius: 27px !important;
+  background: linear-gradient(155deg, rgba(5, 12, 18, .98), rgba(3, 8, 15, .98) 65%, rgba(4, 20, 13, .98)) !important;
+  box-shadow: 0 0 0 1px rgba(36, 255, 0, .07), 0 0 28px rgba(29, 255, 0, .09), 0 18px 45px #0008, inset 0 1px rgba(255,255,255,.035) !important;
+}
+.hexa-reference-home .platform-home-hero {
+  flex: 0 0 auto !important;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 25px 25px 0 0;
+  border-bottom: 1px solid rgba(61, 255, 23, .5);
+  box-shadow: 0 5px 20px rgba(36, 255, 0, .12);
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image {
+  width: 100% !important;
+  height: clamp(132px, 20dvh, 205px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background: #03110b !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  filter: saturate(1.18) hue-rotate(38deg) contrast(1.05);
+}
+.hexa-reference-home .platform-home-bet {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 clamp(14px, 3.4vw, 22px) !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.5dvh, 14px) !important;
+}
+.hexa-reference-home .platform-home-bet > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #f1f5fa;
+  font-size: clamp(14px, 3.7vw, 18px) !important;
+  font-weight: 900;
+  letter-spacing: .015em;
+}
+.hexa-reference-home .platform-home-bet > label svg {
+  width: 25px;
+  height: 25px;
+  color: var(--hexa-green);
+  fill: var(--hexa-green);
+  filter: drop-shadow(0 0 8px rgba(48,255,18,.45));
+}
+.hexa-reference-home .platform-home-amounts {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(7px, 1.5vw, 11px) !important;
+}
+.hexa-reference-home .platform-home-amounts button {
+  min-width: 0;
+  min-height: clamp(42px, 6.2dvh, 58px) !important;
+  padding: 5px 3px !important;
+  border: 1px solid rgba(93, 112, 143, .43) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg, #0b121c, #070c14) !important;
+  color: #f2f4f8 !important;
+  font-size: clamp(16px, 4.4vw, 21px) !important;
+  font-weight: 850 !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 4px 10px #0005;
+}
+.hexa-reference-home .platform-home-amounts button.active {
+  border-color: #52ff24 !important;
+  background: linear-gradient(145deg, #49f31b, #00c927) !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px rgba(43,255,0,.3), inset 0 1px rgba(255,255,255,.32), 0 3px 0 #087f1c !important;
+}
+.hexa-reference-home .platform-home-input {
+  min-height: clamp(57px, 8.4dvh, 76px) !important;
+  padding: 0 18px !important;
+  border: 1px solid rgba(101, 121, 154, .53) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(110deg, rgba(2, 7, 14, .96), rgba(5, 11, 19, .96)) !important;
+  box-shadow: inset 0 2px 8px #0008;
+}
+.hexa-reference-home .platform-home-input span {
+  color: #a6b3c7 !important;
+  font-size: 18px !important;
+  font-weight: 800;
+}
+.hexa-reference-home .platform-home-input input {
+  color: #fff !important;
+  font-size: clamp(31px, 8vw, 42px) !important;
+  font-weight: 950 !important;
+}
+.hexa-reference-home .platform-game-card .platform-home-cta {
+  flex: 0 0 auto !important;
+  min-height: clamp(57px, 8.5dvh, 75px) !important;
+  height: auto !important;
+  margin: 0 clamp(15px, 4vw, 23px) !important;
+  padding: 10px 16px !important;
+  border: 2px solid rgba(135, 255, 89, .9) !important;
+  border-radius: 23px !important;
+  background: linear-gradient(105deg, #36ed00, #00c82d 60%, #05e45b) !important;
+  color: #fff !important;
+  font-size: clamp(18px, 5.4vw, 25px) !important;
+  font-weight: 950 !important;
+  letter-spacing: .015em;
+  text-shadow: 0 2px 2px rgba(0, 70, 10, .3);
+  box-shadow: 0 5px 0 #087e20, 0 0 25px rgba(38, 255, 0, .28), inset 0 2px 2px rgba(255,255,255,.35) !important;
+  opacity: 1 !important;
+}
+.hexa-reference-home .platform-game-card .platform-home-cta:disabled {
+  cursor: not-allowed;
+  filter: saturate(.86);
+}
+.hexa-reference-home .hexa-promo-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.hexa-reference-home .hexa-promo-card {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(100px, 15.2dvh, 142px);
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-align: left;
+  text-decoration: none;
+  color: #f5f7fa;
+  border: 1px solid rgba(46, 226, 35, .58);
+  border-radius: 23px;
+  background:
+    radial-gradient(circle at 5% 100%, rgba(38, 255, 0, .15), transparent 52%),
+    linear-gradient(145deg, rgba(7, 15, 23, .98), rgba(2, 7, 14, .98));
+  box-shadow: inset 0 1px rgba(255,255,255,.04), 0 8px 20px #0005;
+}
+.hexa-reference-home .hexa-promo-card::after {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 140%;
+  right: -40px;
+  top: -20%;
+  transform: rotate(28deg);
+  background: linear-gradient(90deg, transparent, rgba(30, 90, 255, .08), transparent);
+  pointer-events: none;
+}
+.hexa-reference-home .hexa-promo-art {
+  flex: 0 0 clamp(48px, 13vw, 68px);
+  display: grid;
+  place-items: center;
+  color: var(--hexa-green);
+  filter: drop-shadow(0 0 10px rgba(61, 255, 22, .65));
+}
+.hexa-reference-home .hexa-promo-art svg {
+  width: clamp(42px, 11vw, 59px);
+  height: clamp(42px, 11vw, 59px);
+  stroke-width: 1.8;
+}
+.hexa-reference-home .hexa-promo-invite .hexa-promo-art { color: #c4ff32; }
+.hexa-reference-home .hexa-promo-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.hexa-reference-home .hexa-promo-copy strong {
+  color: #f4f6fb;
+  font-size: clamp(11px, 3.15vw, 15px);
+  font-style: italic;
+  font-weight: 950;
+  line-height: 1.15;
+}
+.hexa-reference-home .hexa-promo-copy i {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #38fa20, rgba(0, 222, 123, .65));
+}
+.hexa-reference-home .hexa-promo-copy small {
+  color: #d2d9e4;
+  font-size: clamp(9px, 2.5vw, 11px);
+  line-height: 1.25;
+}
+.hexa-reference-home .hexa-promo-arrow {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #111d2b;
+  color: #f5f7fa;
+  box-shadow: 0 3px 8px #0008;
+}
+.hexa-reference-home .hexa-promo-arrow svg { width: 16px; height: 16px; }
+.hexa-reference-home .hexa-reference-nav {
+  position: relative !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  flex: 0 0 auto;
+  width: 100% !important;
+  height: clamp(75px, 10.2dvh, 94px) !important;
+  min-height: 0 !important;
+  padding: 7px 5px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  border: 1px solid rgba(53, 237, 39, .42) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(145deg, rgba(3, 11, 14, .98), rgba(3, 8, 15, .98)) !important;
+  box-shadow: 0 9px 28px #0008, inset 0 1px rgba(255,255,255,.04) !important;
+  backdrop-filter: blur(18px);
+}
+.hexa-reference-home .hexa-reference-nav button {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px !important;
+  padding: 3px 0 !important;
+  color: #f1f4f8 !important;
+  font-size: clamp(10px, 2.8vw, 13px) !important;
+  font-weight: 600;
+}
+.hexa-reference-home .hexa-reference-nav button svg {
+  width: clamp(25px, 6.5vw, 32px) !important;
+  height: clamp(25px, 6.5vw, 32px) !important;
+  color: currentColor !important;
+  stroke-width: 1.8;
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-deposit {
+  color: var(--hexa-green) !important;
+  font-weight: 850;
+  text-shadow: 0 0 12px rgba(60,255,20,.2);
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-deposit svg {
+  filter: drop-shadow(0 0 7px rgba(57,255,23,.55));
+}
+@media (max-height: 740px) {
+  .hexa-reference-home { height: auto; min-height: 100dvh; overflow-y: auto; }
+  .hexa-reference-home .platform-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  .hexa-reference-home .platform-home-card { flex: 0 0 auto !important; }
+  .hexa-reference-home .platform-home-hero .platform-banner-image,
+  .hexa-reference-home .platform-home-hero .platform-banner-image.has-image { height: clamp(118px, 18dvh, 155px) !important; }
+  .hexa-reference-home .platform-home-bet { gap: 9px !important; padding-top: 5px !important; }
+  .hexa-reference-home .hexa-promo-card { min-height: 98px; }
+  .hexa-reference-home .hexa-reference-nav { height: 72px !important; }
+}
+@media (max-width: 370px) {
+  .hexa-reference-home .platform-shell { padding-left: 10px !important; padding-right: 10px !important; }
+  .hexa-reference-home .hexa-reference-header { gap: 6px; }
+  .hexa-reference-home .hexa-reference-balance { min-width: 112px; padding-left: 9px !important; }
+  .hexa-reference-home .platform-site-brand .brand-name { font-size: 19px !important; }
+  .hexa-reference-home .hexa-promo-card { padding: 9px 7px; gap: 4px; border-radius: 18px; }
+  .hexa-reference-home .hexa-promo-art { flex-basis: 42px; }
+  .hexa-reference-home .hexa-promo-art svg { width: 38px; height: 38px; }
+}
