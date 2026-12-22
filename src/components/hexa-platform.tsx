@@ -161,29 +161,10 @@ export default function Platform() {
           </div>
           <button className="play-button platform-home-cta" disabled aria-label="Jogar"><Play fill="currentColor" aria-hidden="true" /> JOGAR AGORA <ArrowRight aria-hidden="true" /></button>
         </section>
-        <section className="hexa-promo-grid" aria-label="Destaques">
-          <Link className="hexa-promo-card hexa-promo-bonus" to="/jogo" search={{ mode: "tutorial" }}>
-            <span className="hexa-promo-art"><Diamond aria-hidden="true" /></span>
-            <span className="hexa-promo-copy">
-              <strong>DESAFIO<br />EXCLUSIVO</strong>
-              <i />
-              <small>Descubra novos desafios!</small>
-            </span>
-            <span className="hexa-promo-arrow"><ArrowRight aria-hidden="true" /></span>
-          </Link>
-          <button className="hexa-promo-card hexa-promo-invite" onClick={() => open("invite")}>
-            <span className="hexa-promo-art"><Megaphone aria-hidden="true" /></span>
-            <span className="hexa-promo-copy">
-              <strong>INDIQUE<br />AMIGOS</strong>
-              <i />
-              <small>Compartilhe e convide!</small>
-            </span>
-            <span className="hexa-promo-arrow"><ArrowRight aria-hidden="true" /></span>
-          </button>
-        </section>
         <nav className="platform-nav platform-home-nav hexa-reference-nav" aria-label="Navegação da plataforma">
           <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
           <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button>
+          <Link className="platform-nav-play" to="/jogo" search={{ mode: "tutorial" }} aria-label="Jogar"><Play fill="currentColor" aria-hidden="true"/><span>Jogar</span></Link>
           <button onClick={() => open("invite")}><Users/><span>Indique</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
         </nav>
