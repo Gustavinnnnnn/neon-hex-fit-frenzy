@@ -73,6 +73,26 @@ export const createDemoAccount = createServerFn({ method: 'POST' })
     });
     if (created.error || !created.data.user) throw new Error(created.error?.message ?? 'Não foi possível criar a conta.');
     const userId = created.data.user.id;
+    // Ensure the profile and virtual wallet exist even if the Auth signup trigger
+    // was not installed or did not run in the connected Supabase project.
+    const profile = await supabaseAdmin.from('profiles').upsert(
+      { id: userId, display_name: data.name },
+      { onConflict: 'id' },
+    );
+    if (profile.error) {
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      throw new Error(`Falha ao criar o perfil DEMO: ${profile.error.message}`);
+    }
+
+    const wallet = await supabaseAdmin.from('demo_wallets').upsert(
+      { user_id: userId, credits: data.credits },
+      { onConflict: 'user_id' },
+    );
+    if (wallet.error) {
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      throw new Error(`Falha ao configurar os créditos DEMO: ${wallet.error.message}`);
+    }
+
     const inserted = await (supabaseAdmin as any).from('hexa_demo_accounts').insert({
       user_id: userId,
       active: true,
@@ -81,13 +101,11 @@ export const createDemoAccount = createServerFn({ method: 'POST' })
     });
     if (inserted.error) {
       await supabaseAdmin.auth.admin.deleteUser(userId);
-      throw new Error('A conta DEMO não pôde ser registrada. Nenhuma conta foi mantida.');
+      throw new Error(`Falha ao registrar a conta DEMO: ${inserted.error.message}`);
     }
-    const wallet = await supabaseAdmin.from('demo_wallets').update({ credits: data.credits }).eq('user_id', userId);
-    if (wallet.error) {
-      await supabaseAdmin.auth.admin.deleteUser(userId);
-      throw new Error('Não foi possível configurar os créditos iniciais.');
-    }
+
+    // Audit is supplementary; it must not turn a successfully created account
+    // into a failed request.
     await supabaseAdmin.from('admin_audit').insert({ actor_id: context.userId, action: 'demo_create', target: userId });
     return { ok: true };
   });
