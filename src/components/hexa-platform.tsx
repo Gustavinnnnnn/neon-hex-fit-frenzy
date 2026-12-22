@@ -18,7 +18,7 @@ import {
   Headphones,
   Wallet,
   Zap,
-  Gem,
+  Diamond,
   Megaphone,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -150,7 +150,7 @@ export default function Platform() {
         </section>
         <section className="hexa-promo-grid" aria-label="Destaques">
           <Link className="hexa-promo-card hexa-promo-bonus" to="/jogo" search={{ mode: "tutorial" }}>
-            <span className="hexa-promo-art"><Gem aria-hidden="true" /></span>
+            <span className="hexa-promo-art"><Diamond aria-hidden="true" /></span>
             <span className="hexa-promo-copy">
               <strong>DESAFIO<br />EXCLUSIVO</strong>
               <i />
