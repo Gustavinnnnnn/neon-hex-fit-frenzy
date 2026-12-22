@@ -153,7 +153,7 @@ function Platform() {
               <input id="real-bet" type="number" inputMode="numeric" value={bet} disabled aria-label="Valor de entrada"/>
             </div>
           </div>
-          {data.balance_cents < Math.round(n * 100) ? (
+          {(data.is_demo ? data.credits < Math.round(n * 100) : data.balance_cents < Math.round(n * 100)) ? (
             <button className="play-button platform-home-cta" disabled aria-label="Saldo insuficiente">
               <Wallet aria-hidden="true" /> SALDO INSUFICIENTE
             </button>
