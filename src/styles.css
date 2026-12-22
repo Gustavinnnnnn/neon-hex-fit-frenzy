@@ -3434,3 +3434,31 @@ button:active {
 @media (prefers-reduced-motion: reduce) {
   .admin-sidebar { transition: none; }
 }
+
+
+/* Enforce a true vertical navigation list in the admin drawer. */
+.admin-sidebar nav {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 6px !important;
+}
+.admin-sidebar nav button {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  white-space: normal !important;
+  text-align: left !important;
+}
+.admin-sidebar nav button.active span { margin-left: auto !important; }
+@media (max-width: 900px) {
+  .admin-sidebar nav { display: flex !important; flex-direction: column !important; }
+  .admin-sidebar nav button { width: 100% !important; }
+}
