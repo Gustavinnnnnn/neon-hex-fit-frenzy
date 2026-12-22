@@ -43,6 +43,7 @@ create table public.affiliate_payout_requests(
  reviewed_by uuid references auth.users(id),
  note text not null default ''
 );
+create unique index affiliate_one_open_payout on public.affiliate_payout_requests(affiliate_id) where status='requested';
 alter table public.affiliate_accounts enable row level security;
 alter table public.affiliate_clicks enable row level security;
 alter table public.affiliate_commissions enable row level security;
