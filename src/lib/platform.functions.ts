@@ -66,6 +66,8 @@ export const getPlatform = createServerFn({ method: "GET" })
       }
       wallet = { data: repaired.data, error: null } as typeof walletResult;
     }
+    const loadedProfile = profile.data;
+    if (!loadedProfile) throw new Error("Não foi possível preparar seu perfil. Tente novamente.");
     const bannerImages = [];
     for (const banner of banners.data ?? []) {
       if (!banner.storage_path) continue;
@@ -73,7 +75,7 @@ export const getPlatform = createServerFn({ method: "GET" })
       if (!signed.error) bannerImages.push({...banner,url:signed.data.signedUrl});
     }
     const personal = z.object({sessions:z.number(),rounds:z.number(),best:z.number(),deposits:z.number(),withdrawals:z.number(),referrals:z.number()}).parse(summary.data);
-    return { profile: profile.data, is_demo: isDemo, credits: wallet.data?.credits ?? 0, balance_cents: Number(real.data?.available_cents ?? 0), reserved_cents: Number(real.data?.reserved_cents ?? 0), settings: settings.data, banners:bannerImages, access:accessSchema.parse(access.data), summary:personal, email:String(context.claims['email']??'') };
+    return { profile: loadedProfile, is_demo: isDemo, credits: wallet.data?.credits ?? 0, balance_cents: Number(real.data?.available_cents ?? 0), reserved_cents: Number(real.data?.reserved_cents ?? 0), settings: settings.data, banners:bannerImages, access:accessSchema.parse(access.data), summary:personal, email:String(context.claims['email']??'') };
   });
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
