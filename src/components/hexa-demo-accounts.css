@@ -1,0 +1,15 @@
+.admin-demo-accounts{display:grid;gap:18px}
+.admin-demo-accounts>.admin-card-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.admin-demo-warning{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.06);color:var(--foreground);font-size:13px;line-height:1.5}
+.admin-demo-warning svg{flex:0 0 auto;color:#5eead4}
+.admin-demo-email{display:block;color:var(--muted-foreground);font-size:11px;margin-top:4px}
+.admin-demo-actions{display:flex;flex-wrap:wrap;gap:7px;min-width:210px}
+.admin-demo-actions form{display:flex;align-items:center;gap:5px}
+.admin-demo-actions input{width:86px;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground)}
+.admin-demo-actions button{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.admin-demo-actions .admin-danger{font-size:12px}
+.admin-demo-history{margin-top:16px;padding:16px}
+.admin-demo-accounts .admin-table-wrap{overflow-x:auto}
+.admin-demo-accounts table{min-width:850px}
+.admin-demo-accounts .admin-card-heading p{margin-top:5px}
+@media(max-width:700px){.admin-demo-accounts>.admin-card-heading{align-items:stretch}.admin-demo-accounts>.admin-card-heading .admin-primary{width:100%;justify-content:center}.admin-demo-actions{min-width:220px}}
