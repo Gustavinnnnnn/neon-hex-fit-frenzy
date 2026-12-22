@@ -105,6 +105,7 @@ export default function HexaGame() {
   const [sceneOffset, setSceneOffset] = useState(0);
   const [dynamicScenes, setDynamicScenes] = useState(true);
   const [ended, setEnded] = useState(false);
+  const [shapeOffset, setShapeOffset] = useState(0);
   const [ready, setReady] = useState(false);
   const [board, setBoard] = useState<Board>({});
   const [pieces, setPieces] = useState<(Piece | null)[]>([]);
@@ -133,7 +134,7 @@ export default function HexaGame() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stage = stageForScore(score);
-  const layout = layoutForStage(stage);
+  const layout = layoutForStage(stage + shapeOffset);
   const later = (fn: () => void, delay: number) => {
     timers.current.push(setTimeout(fn, delay));
   };
@@ -222,6 +223,7 @@ export default function HexaGame() {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setEnded(false);
+    setShapeOffset(Math.floor(Math.random() * LAYOUTS.length));
     setBoard({});
     setPieces(generatePieces(1));
     setRound(1);
@@ -250,7 +252,7 @@ export default function HexaGame() {
     feedback(result.lines > 0);
     const nextScore = score + result.points;
     const advanced = stageForScore(nextScore) > stage;
-    const nextLayout = advanced ? layoutForStage(stage + 1) : layout;
+    const nextLayout = advanced ? layoutForStage(stage + 1 + shapeOffset) : layout;
     const nextBoard = advanced ? {} : result.board;
     setBoard(nextBoard);
     setScore(nextScore);
@@ -771,7 +773,9 @@ export default function HexaGame() {
               </div>
             </li>
           </ol>
-          <p className="help-end">A partida termina quando nenhuma peça disponível cabe.</p>
+          <p className="help-end">
+            A cada fase o tabuleiro muda de formato. A partida termina quando nenhuma peça cabe.
+          </p>
           <button className="play-button" onClick={() => setHelp(false)}>
             ENTENDI <ArrowRight size={18} />
           </button>
