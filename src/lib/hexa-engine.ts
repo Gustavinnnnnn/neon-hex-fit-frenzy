@@ -214,11 +214,52 @@ const SHAPES: Hex[][] = [
     { q: 3, r: 0 },
   ],
 ];
+/** Five-cell pieces that only enter from phase 2 on. */
+const BIG_SHAPES: Hex[][] = [
+  [0, 1, 2, 3, 4].map((q) => ({ q, r: 0 })),
+  [
+    { q: 0, r: 0 },
+    { q: 1, r: 0 },
+    { q: 2, r: 0 },
+    { q: 2, r: 1 },
+    { q: 2, r: 2 },
+  ],
+  [
+    { q: 0, r: 0 },
+    { q: 1, r: 0 },
+    { q: 0, r: 1 },
+    { q: 1, r: 1 },
+    { q: -1, r: 1 },
+  ],
+];
+/** Later phases drop the small pieces and add the big ones, so the board fills up. */
+export function shapesForStage(stage: number): Hex[][] {
+  const min = stage >= 5 ? 4 : stage >= 3 ? 3 : stage >= 2 ? 2 : 1;
+  const pool = SHAPES.filter((shape) => shape.length >= min);
+  return stage >= 2 ? [...pool, ...BIG_SHAPES] : pool;
+}
+/** Share of the board that starts locked in a phase: 0%, 12%, 24%... up to 50%. */
+export const obstacleShare = (stage: number) => Math.min(0.5, Math.max(0, stage - 1) * 0.12);
 const COLORS: Color[] = ["cyan", "purple", "pink", "blue", "lime", "orange", "yellow"];
-export function generatePieces(round: number, random = Math.random): Piece[] {
+/** Blocks already on the board when a phase starts; never a complete line. */
+export function stageObstacles(layout: Layout, stage: number, random = Math.random): Board {
+  const pool = [...layout.cells];
+  const board: Board = {};
+  const count = Math.floor(pool.length * obstacleShare(stage));
+  for (let i = 0; i < count; i++) {
+    const [cell] = pool.splice(Math.floor(random() * pool.length), 1);
+    if (cell) board[key(cell)] = COLORS[Math.floor(random() * COLORS.length)] ?? "cyan";
+  }
+  for (const line of layout.lines) {
+    if (line.every((c) => board[key(c)])) delete board[key(line[0]!)];
+  }
+  return board;
+}
+export function generatePieces(round: number, random = Math.random, stage = 1): Piece[] {
+  const shapes = shapesForStage(stage);
   return Array.from({ length: 3 }, (_, i) => ({
     id: round * 3 + i,
-    cells: SHAPES[Math.floor(random() * SHAPES.length)] ?? SHAPES[0]!,
+    cells: shapes[Math.floor(random() * shapes.length)] ?? SHAPES[0]!,
     color: COLORS[Math.floor(random() * COLORS.length)] ?? "cyan",
   }));
 }

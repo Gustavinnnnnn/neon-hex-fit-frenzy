@@ -103,6 +103,108 @@ const DEMO: Board = {
   "2,2": "blue",
 };
 
+type HoverStore = {
+  get: () => Hex | null;
+  set: (cell: Hex | null) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+/** Keeps the cell under the finger outside React state, so dragging repaints only the preview. */
+function createHoverStore(): HoverStore {
+  let value: Hex | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (cell) => {
+      if (value?.q === cell?.q && value?.r === cell?.r) return;
+      value = cell;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+const noHover = () => null;
+const PreviewLayer = memo(function PreviewLayer({
+  store,
+  piece,
+  board,
+  layout,
+}: {
+  store: HoverStore;
+  piece: Piece | null;
+  board: Board;
+  layout: Layout;
+}) {
+  const at = useSyncExternalStore(store.subscribe, store.get, noHover);
+  if (!piece || !at) return null;
+  const ok = canPlace(board, piece, at, layout);
+  return (
+    <g className="preview-layer" data-testid="preview" data-valid={ok}>
+      {targets(piece, at)
+        .filter((c) => layout.keys.has(key(c)))
+        .map((c) => (
+          <g key={key(c)}>
+            {!board[key(c)] && (
+              <Gem cell={c} id="board" color={piece.color} opacity={ok ? 0.55 : 0.2} />
+            )}
+            <GemRing cell={c} className={`preview-ring ${ok ? "ok" : "bad"}`} />
+          </g>
+        ))}
+    </g>
+  );
+});
+const BoardCells = memo(function BoardCells({
+  layout,
+  board,
+  placed,
+  targetKey,
+  pickable,
+  onPick,
+}: {
+  layout: Layout;
+  board: Board;
+  placed: string[];
+  targetKey: string | null;
+  pickable: boolean;
+  onPick: (cell: Hex) => void;
+}) {
+  return (
+    <>
+      {layout.cells.map((c) => {
+        const k = key(c),
+          color = board[k];
+        return (
+          <g
+            key={k}
+            data-testid={`cell-${k}`}
+            role="button"
+            aria-label={`Célula ${c.q}, ${c.r}${color ? ", ocupada" : ", livre"}`}
+            tabIndex={pickable && !color ? 0 : -1}
+            onClick={() => onPick(c)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onPick(c);
+              }
+            }}
+          >
+            <Gem
+              cell={c}
+              id="board"
+              {...(color ? { color } : {})}
+              className={`${placed.includes(k) ? "just-placed" : ""} ${targetKey === k ? "tutorial-target" : ""}`}
+            />
+          </g>
+        );
+      })}
+    </>
+  );
+});
+
 export default function HexaGame({
   startMode,
   onHome,
@@ -148,7 +250,7 @@ export default function HexaGame({
   const [sound, setSound] = useState(true),
     [haptics, setHaptics] = useState(true);
   const [selected, setSelected] = useState<number | null>(null),
-    [hover, setHover] = useState<Hex | null>(null);
+    [hover] = useState(createHoverStore);
   const [drag, setDrag] = useState<Drag | null>(null),
     [burst, setBurst] = useState<Burst | null>(null);
   const [message, setMessage] = useState(""),
@@ -204,7 +306,7 @@ export default function HexaGame({
         setPaused(true);
         dragRef.current = null;
         setDrag(null);
-        setHover(null);
+        hover.set(null);
       }
     };
     const escape = (e: KeyboardEvent) => {
@@ -258,7 +360,7 @@ export default function HexaGame({
     setStreak(0);
     setInitialBest(best);
     setSelected(null);
-    setHover(null);
+    hover.set(null);
     setDrag(null);
     dragRef.current = null;
     setBurst(null);
@@ -284,7 +386,8 @@ export default function HexaGame({
     const nextScore = score + result.points;
     const advanced = stageForScore(nextScore) > stage;
     const nextLayout = advanced ? layoutForStage(stage + 1 + shapeOffset) : layout;
-    const nextBoard = advanced ? {} : result.board;
+    const nextStage = advanced ? stage + 1 : stage;
+    const nextBoard = advanced ? stageObstacles(nextLayout, nextStage) : result.board;
     setBoard(nextBoard);
     setScore(nextScore);
     if (advanced) {
@@ -314,12 +417,12 @@ export default function HexaGame({
         later(() => setTutorialDone(true), 1200);
       }
     } else if (nextPieces.every((p) => p === null)) {
-      nextPieces = generatePieces(round + 1);
+      nextPieces = generatePieces(round + 1, Math.random, nextStage);
       setRound((r) => r + 1);
     }
     setPieces(nextPieces);
     setSelected(null);
-    setHover(null);
+    hover.set(null);
     if (!training && !hasMoves(nextBoard, nextPieces, nextLayout)) {
       setEnded(true);
       later(() => setScreen("over"), 1000);
@@ -366,7 +469,7 @@ export default function HexaGame({
     dragRef.current = next;
     setDrag(next);
     setSelected(index);
-    setHover(null);
+    hover.set(null);
   }
   function move(e: ReactPointerEvent<HTMLButtonElement>) {
     const d = dragRef.current;
@@ -383,11 +486,11 @@ export default function HexaGame({
         dragFrame.current = null;
         const latest = dragRef.current;
         if (!latest) return;
-        setDrag((previous) => previous?.moved ? previous : latest);
+        setDrag((previous) => (previous && previous.moved === latest.moved ? previous : latest));
         if (dragSvgRef.current) dragSvgRef.current.style.transform = dragTransform(latest);
         if (latest.moved) {
           const at = point(latest.x, latest.y - (latest.touch ? 68 : 35));
-          setHover((previous) => previous?.q === at?.q && previous?.r === at?.r ? previous : at);
+          hover.set(at);
         }
       });
     }
@@ -402,12 +505,17 @@ export default function HexaGame({
       const at = point(d.x, d.y - (d.touch ? 68 : 35));
       if (at) commit(d.piece, d.index, at);
     }
-    setHover(null);
+    hover.set(null);
     dragMatrix.current = null;
   }
   const active = selected !== null ? pieces[selected] : null;
-  const valid = Boolean(active && hover && canPlace(board, active, hover, layout));
-  const preview = new Set(active && hover ? targets(active, hover).map(key) : []);
+  const pickRef = useRef<(cell: Hex) => void>(() => {});
+  pickRef.current = (cell) => {
+    if (active && selected !== null && !paused && !settings && !help) commit(active, selected, cell);
+  };
+  const onPick = useCallback((cell: Hex) => pickRef.current(cell), []);
+  const tutorialTarget = training ? TUTORIAL_TARGETS[tutorialStep] : undefined;
+  const targetKey = tutorialTarget ? key(tutorialTarget) : null;
   const newBest = !training && score > initialBest && score > 0;
   const sceneIndex =
     ((dynamicScenes && screen !== "home" ? round - 1 : 0) + sceneOffset) % SCENES.length;
@@ -580,45 +688,15 @@ export default function HexaGame({
                   data-testid="board-angle"
                   transform={`rotate(${angle} 215 215)`}
                 >
-                  {layout.cells.map((c) => {
-                    const k = key(c),
-                      color = board[k],
-                      isPreview = preview.has(k);
-                    return (
-                      <g
-                        key={k}
-                        data-testid={`cell-${k}`}
-                        role="button"
-                        aria-label={`Célula ${c.q}, ${c.r}${color ? ", ocupada" : ", livre"}`}
-                        tabIndex={active && !color ? 0 : -1}
-                        onClick={() => {
-                          if (active && selected !== null && !paused && !settings && !help)
-                            commit(active, selected, c);
-                        }}
-                        onKeyDown={(e) => {
-                          if ((e.key === "Enter" || e.key === " ") && active && selected !== null) {
-                            e.preventDefault();
-                            commit(active, selected, c);
-                          }
-                        }}
-                      >
-                        <Gem
-                          cell={c}
-                          id="board"
-                          {...(color ? { color } : {})}
-                          className={`${placed.includes(k) ? "just-placed" : ""} ${training && TUTORIAL_TARGETS[tutorialStep] && key(TUTORIAL_TARGETS[tutorialStep]!) === k ? "tutorial-target" : ""} ${isPreview ? (valid ? "preview-valid" : "preview-invalid") : ""}`}
-                        />
-                        {isPreview && !color && active && (
-                          <Gem
-                            cell={c}
-                            id="board"
-                            color={active.color}
-                            opacity={valid ? 0.55 : 0.2}
-                          />
-                        )}
-                      </g>
-                    );
-                  })}
+                  <BoardCells
+                    layout={layout}
+                    board={board}
+                    placed={placed}
+                    targetKey={targetKey}
+                    pickable={Boolean(active)}
+                    onPick={onPick}
+                  />
+                  <PreviewLayer store={hover} piece={active ?? null} board={board} layout={layout} />
                   {burst &&
                     Object.entries(burst.removed).map(([k, color]) => {
                       const [q, r] = k.split(",").map(Number),
@@ -689,7 +767,7 @@ export default function HexaGame({
                     onPointerCancel={() => {
                       dragRef.current = null;
                       setDrag(null);
-                      setHover(null);
+                      hover.set(null);
                     }}
                     onKeyDown={(e) => {
                       if (piece && (e.key === "Enter" || e.key === " ")) {
