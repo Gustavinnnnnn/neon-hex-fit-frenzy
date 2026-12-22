@@ -554,3 +554,102 @@
     height: 52px !important;
   }
 }
+
+
+/* Final requested home composition: no promo tiles; keep the full CTA visible. */
+.hexa-reference-home .hexa-promo-grid,
+.hexa-reference-home .hexa-promo-card {
+  display: none !important;
+}
+.hexa-reference-home .platform-shell {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-content: stretch !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  gap: clamp(7px, 1.1dvh, 12px) !important;
+}
+.hexa-reference-home .platform-home-card {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-content: stretch !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  gap: clamp(8px, 1.2dvh, 13px) !important;
+  padding: 0 0 clamp(9px, 1.2dvh, 13px) !important;
+}
+.hexa-reference-home .platform-home-hero {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 2.55 / 1 !important;
+  overflow: hidden !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.hexa-reference-home .platform-home-hero .platform-banner-image img,
+.hexa-reference-home .platform-home-hero .platform-banner-image.has-image img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.hexa-reference-home .platform-home-bet {
+  min-height: 0 !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: clamp(9px, 1.4dvh, 14px) !important;
+  padding: clamp(9px, 1.4dvh, 16px) clamp(14px, 3.5vw, 22px) !important;
+}
+.hexa-reference-home .platform-home-amounts button {
+  min-height: clamp(39px, 6dvh, 52px) !important;
+}
+.hexa-reference-home .platform-home-input {
+  min-height: clamp(50px, 7dvh, 64px) !important;
+  height: clamp(50px, 7dvh, 64px) !important;
+}
+.hexa-reference-home .platform-game-card .platform-home-cta {
+  box-sizing: border-box !important;
+  width: calc(100% - 28px) !important;
+  min-height: clamp(58px, 8dvh, 70px) !important;
+  height: clamp(58px, 8dvh, 70px) !important;
+  margin: 0 14px !important;
+  align-self: center !important;
+  flex: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+.hexa-reference-home .hexa-reference-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  height: clamp(70px, 9.5dvh, 82px) !important;
+  min-height: 70px !important;
+}
+.hexa-reference-home .hexa-reference-nav .platform-nav-play {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+@media (max-height: 740px) {
+  .hexa-reference-home .platform-shell { gap: 5px !important; }
+  .hexa-reference-home .platform-home-card { gap: 6px !important; }
+  .hexa-reference-home .platform-home-hero { aspect-ratio: 2.75 / 1 !important; }
+  .hexa-reference-home .platform-home-bet { gap: 7px !important; padding-top: 7px !important; padding-bottom: 7px !important; }
+  .hexa-reference-home .platform-home-amounts button { min-height: 36px !important; }
+  .hexa-reference-home .platform-home-input { min-height: 46px !important; height: 46px !important; }
+  .hexa-reference-home .platform-game-card .platform-home-cta { min-height: 52px !important; height: 52px !important; }
+  .hexa-reference-home .hexa-reference-nav { height: 64px !important; min-height: 64px !important; }
+}
