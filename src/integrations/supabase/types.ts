@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_blocks: {
+        Row: {
+          actor_id: string
+          created_at: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_blocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          target: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          target: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          target?: string
+        }
+        Relationships: []
+      }
       demo_wallets: {
         Row: {
           credits: number
@@ -33,6 +88,51 @@ export type Database = {
             foreignKeyName: "demo_wallets_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_sessions: {
+        Row: {
+          created_at: string
+          demo_amount: number
+          id: string
+          mode: string
+          rounds: number
+          score: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          demo_amount?: number
+          id: string
+          mode: string
+          rounds?: number
+          score?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          demo_amount?: number
+          id?: string
+          mode?: string
+          rounds?: number
+          score?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -60,18 +160,273 @@ export type Database = {
         }
         Relationships: []
       }
+      referrals: {
+        Row: {
+          created_at: string
+          referred_id: string
+          referrer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          referred_id: string
+          referrer_id: string
+        }
+        Update: {
+          created_at?: string
+          referred_id?: string
+          referrer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_referred_id_fkey"
+            columns: ["referred_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_banners: {
+        Row: {
+          alt_text: string
+          enabled: boolean
+          height: number
+          slot: string
+          storage_path: string | null
+          updated_at: string
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string
+          enabled?: boolean
+          height?: number
+          slot: string
+          storage_path?: string | null
+          updated_at?: string
+          width?: number
+        }
+        Update: {
+          alt_text?: string
+          enabled?: boolean
+          height?: number
+          slot?: string
+          storage_path?: string | null
+          updated_at?: string
+          width?: number
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          id: number
+          site_name: string
+          tagline: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      support_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          reply: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          reply?: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          reply?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      system_checks: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          latency_ms: number | null
+          service: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail: string
+          id?: string
+          latency_ms?: number | null
+          service: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          latency_ms?: number | null
+          service?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          permissions: string[]
+          role: Database["public"]["Enums"]["hexa_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          permissions?: string[]
+          role: Database["public"]["Enums"]["hexa_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          permissions?: string[]
+          role?: Database["public"]["Enums"]["hexa_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          direction: string
+          id: string
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          direction: string
+          id?: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          direction?: string
+          id?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      hexa_demo_transfer: {
-        Args: { amount: number; direction: string }
-        Returns: number
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["hexa_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      hexa_admin_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      hexa_admin_action: {
+        Args: { action_name: string; payload: Json }
+        Returns: undefined
+      }
+      hexa_admin_report: {
+        Args: {
+          days?: number
+          page_number?: number
+          search_text?: string
+          section: string
+        }
+        Returns: Json
+      }
+      hexa_claim_referral: { Args: { referrer: string }; Returns: undefined }
+      hexa_demo_transfer:
+        | { Args: { amount: number; direction: string }; Returns: number }
+        | {
+            Args: { amount: number; direction: string; request_id: string }
+            Returns: number
+          }
+      hexa_permission: { Args: { permission: string }; Returns: boolean }
+      hexa_personal_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      hexa_record_game: {
+        Args: {
+          demonstration: number
+          game_mode: string
+          game_rounds: number
+          game_score: number
+          game_status: string
+          session_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
-      [_ in never]: never
+      hexa_role: "owner" | "admin" | "support" | "analyst"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -198,6 +553,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      hexa_role: ["owner", "admin", "support", "analyst"],
+    },
   },
 } as const

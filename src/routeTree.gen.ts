@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedJogoRouteImport } from './routes/_authenticated/jogo'
 import { Route as AuthenticatedPlataformaRouteImport } from './routes/_authenticated/plataforma'
+import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
+import { Route as ApiPublicSystemCheckRouteImport } from './routes/api/public/system-check'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +38,10 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedJogoRoute = AuthenticatedJogoRouteImport.update({
   id: '/jogo',
   path: '/jogo',
@@ -45,6 +52,16 @@ const AuthenticatedPlataformaRoute = AuthenticatedPlataformaRouteImport.update({
   path: '/plataforma',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const ApiPublicSystemCheckRoute = ApiPublicSystemCheckRouteImport.update({
+  id: '/api/public/system-check',
+  path: '/api/public/system-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +69,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
+  '/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/system-check': typeof ApiPublicSystemCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +78,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/jogo': typeof AuthenticatedJogoRoute
   '/plataforma': typeof AuthenticatedPlataformaRoute
+  '/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/system-check': typeof ApiPublicSystemCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -66,22 +87,42 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/jogo': typeof AuthenticatedJogoRoute
   '/_authenticated/plataforma': typeof AuthenticatedPlataformaRoute
+  '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
+  '/api/public/system-check': typeof ApiPublicSystemCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/reset-password' | '/jogo' | '/plataforma'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/jogo'
+    | '/plataforma'
+    | '/admin'
+    | '/api/public/system-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/reset-password' | '/jogo' | '/plataforma'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/jogo'
+    | '/plataforma'
+    | '/admin'
+    | '/api/public/system-check'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/_admin'
     | '/_authenticated/jogo'
     | '/_authenticated/plataforma'
+    | '/_authenticated/_admin/admin'
+    | '/api/public/system-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -89,6 +130,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicSystemCheckRoute: typeof ApiPublicSystemCheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -121,6 +163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/_admin': {
+      id: '/_authenticated/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/jogo': {
       id: '/_authenticated/jogo'
       path: '/jogo'
@@ -135,15 +184,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlataformaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/_admin/admin': {
+      id: '/_authenticated/_admin/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/api/public/system-check': {
+      id: '/api/public/system-check'
+      path: '/api/public/system-check'
+      fullPath: '/api/public/system-check'
+      preLoaderRoute: typeof ApiPublicSystemCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAdminRoute: typeof AuthenticatedAdminAdminRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminAdminRoute: AuthenticatedAdminAdminRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedJogoRoute: typeof AuthenticatedJogoRoute
   AuthenticatedPlataformaRoute: typeof AuthenticatedPlataformaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedJogoRoute: AuthenticatedJogoRoute,
   AuthenticatedPlataformaRoute: AuthenticatedPlataformaRoute,
 }
@@ -156,6 +235,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicSystemCheckRoute: ApiPublicSystemCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

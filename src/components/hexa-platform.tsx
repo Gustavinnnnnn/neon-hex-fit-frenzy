@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Waves,
   X,
+  Headphones,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { platformQuery } from "@/lib/platform.queries";
@@ -25,6 +26,9 @@ import { updateProfile, transferDemo } from "@/lib/platform.functions";
 import { Brand, Gem, HexDefs } from "./hexa-art";
 import { LAYOUTS, layoutBounds } from "@/lib/hexa-engine";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
+import PlatformBanner from "./platform-banner";
+import HexaSupport from "./hexa-support";
+import { claimReferral } from "@/lib/platform.functions";
 import beach from "@/assets/hexa-beach.asset.json";
 const api = getRouteApi("/_authenticated/plataforma");
 const layout = LAYOUTS[0]!;
@@ -34,7 +38,7 @@ export default function Platform() {
   const { data } = useSuspenseQuery(platformQuery(userId));
   const qc = useQueryClient(),
     navigate = useNavigate();
-  const [panel, setPanel] = useState<"deposit" | "withdraw" | "profile" | "invite" | null>(null);
+  const [panel, setPanel] = useState<"deposit" | "withdraw" | "profile" | "invite" | "support" | null>(null);
   const [amount, setAmount] = useState("50"),
     [bet, setBet] = useState("10"),
     [name, setName] = useState(data.profile.display_name),
@@ -42,6 +46,11 @@ export default function Platform() {
   const [invite, setInvite] = useState(!data.profile.tutorial_seen),
     [signingOut, setSigningOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const requestId = useRef<string | null>(null);
+  const referralFn = useServerFn(claimReferral);
+  const referral = useMutation({mutationFn:referralFn,onSuccess:()=>qc.invalidateQueries({queryKey:["platform",userId]})});
+  useEffect(()=>{ const value=sessionStorage.getItem("hexa-referrer");if(value){sessionStorage.removeItem("hexa-referrer");referral.mutate({data:{referrer:value}});}},[]);
+  const banner=(slot:string)=>data.banners?.find(b=>b.slot===slot);
   useEffect(() => {
     setInviteUrl(window.location.origin + "/?convite=" + encodeURIComponent(userId));
   }, [userId]);
@@ -102,11 +111,14 @@ export default function Platform() {
   function submitTransfer(e: FormEvent) {
     e.preventDefault();
     setNote("");
-    if (panel === "deposit" || panel === "withdraw")
-      transfer.mutate({ data: { amount: Number(amount), direction: panel } });
+    if (panel === "deposit" || panel === "withdraw") {
+      requestId.current ??= crypto.randomUUID();
+      transfer.mutate({ data: { amount: Number(amount), direction: panel, request_id: requestId.current } });
+    }
   }
   const open = (p: typeof panel) => {
     setNote("");
+    requestId.current = null;
     transfer.reset();
     save.reset();
     setPanel(p);
@@ -127,7 +139,7 @@ export default function Platform() {
       />
       <div className="platform-shell">
         <header className="platform-header">
-          <Brand />
+          <div className="platform-site-brand">{data.settings?.site_name && data.settings.site_name!=="HEXA NEON" ? <strong>{data.settings.site_name}</strong> : <Brand />}</div>
           <div className="wallet-pill">
             <Coins size={18} />
             <div>
@@ -145,44 +157,10 @@ export default function Platform() {
           <h1>
             Olá, <span>{data.profile.display_name.split(" ")[0]}.</span>
           </h1>
-          <p>Boas ondas. Grandes jogadas.</p>
+          <p>{data.settings?.tagline || "Boas ondas. Grandes jogadas."}</p>
         </section>
         <section className="platform-game-card">
-          <div className="game-card-heading">
-            <div>
-              <span>SEU PRÓXIMO DESAFIO</span>
-              <h2>
-                HEXA <em>NEON</em>
-              </h2>
-            </div>
-            <span className="demo-chip">DEMO</span>
-          </div>
-          <svg
-            viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
-            className="platform-preview"
-            aria-label="Tabuleiro de peças neon"
-          >
-            <HexDefs id="platform-board" />
-            <g transform="rotate(90 215 215)">
-              {layout.cells.map((c) => (
-                <Gem
-                  key={`${c.q},${c.r}`}
-                  cell={c}
-                  id="platform-board"
-                  {...(c.q + c.r < 0
-                    ? {
-                        color:
-                          c.r < 0
-                            ? ("cyan" as const)
-                            : c.q < -2
-                              ? ("pink" as const)
-                              : ("purple" as const),
-                      }
-                    : {})}
-                />
-              ))}
-            </g>
-          </svg>
+          <PlatformBanner slot="play" {...(banner("play") ? {banner:banner("play")!}: {})}/>
           <div className="platform-bet">
             <label htmlFor="demo-bet">VALOR DEMONSTRATIVO</label>
             <div className="platform-input">
@@ -224,16 +202,6 @@ export default function Platform() {
           )}
           <p className="game-demo-note">A partida não desconta nem premia créditos.</p>
         </section>
-        <button className="tutorial-banner" onClick={() => setInvite(true)}>
-          <span className="tutorial-banner-icon">
-            <Hand size={24} />
-          </span>
-          <span>
-            <strong>Primeira vez por aqui?</strong>
-            <small>Aprenda jogando em uma rodada guiada.</small>
-          </span>
-          <ArrowRight size={18} />
-        </button>
         <nav className="platform-nav" aria-label="Navegação da plataforma">
           <button onClick={() => open("withdraw")}>
             <ArrowUpFromLine />
@@ -243,14 +211,8 @@ export default function Platform() {
             <ArrowDownToLine />
             <span>Depósito</span>
           </button>
-          <button onClick={() => open("profile")}>
-            <UserRound />
-            <span>Perfil</span>
-          </button>
-          <button onClick={() => open("invite")}>
-            <Users />
-            <span>Indique</span>
-          </button>
+          <button onClick={() => open("invite")}><Users /><span>Indique</span></button>
+          <button onClick={() => open("profile")}><UserRound /><span>Perfil</span></button>
         </nav>
         <small className="platform-footer-note">Créditos virtuais · Sem dinheiro real</small>
       </div>
@@ -296,15 +258,17 @@ export default function Platform() {
                 ? "Saque simulado"
                 : panel === "profile"
                   ? "Seu perfil neon"
-                  : "Convide para jogar"}
+                  : panel === "support" ? "Central de suporte" : "Convide para jogar"}
           </DialogTitle>
           <DialogDescription className="platform-dialog-description">
             {panel === "deposit" || panel === "withdraw"
               ? "Apenas créditos de demonstração. Não usamos Pix, cartão ou conta bancária."
               : panel === "profile"
                 ? "Seu espaço, do seu jeito."
-                : "Compartilhe o jogo com amigos. Não há bônus financeiro por indicação."}
+                : panel === "support" ? "Converse com a equipe e acompanhe suas respostas." : "Compartilhe o jogo com amigos. Não há bônus financeiro por indicação."}
           </DialogDescription>
+          {(panel === "deposit" || panel === "withdraw" || panel === "invite") && <PlatformBanner slot={panel} {...(banner(panel) ? {banner:banner(panel)!}: {})}/>}
+          {panel === "support" && <Suspense fallback={<p>Carregando atendimento...</p>}><HexaSupport userId={userId}/></Suspense>}
           {(panel === "deposit" || panel === "withdraw") && (
             <form onSubmit={submitTransfer}>
               <div className="panel-balance"><span>SALDO DISPONÍVEL</span><strong>{data.credits.toLocaleString("pt-BR")} <small>créditos</small></strong></div>
@@ -319,13 +283,13 @@ export default function Platform() {
                     min={1}
                     max={panel === "withdraw" ? Math.min(10000, data.credits) : 10000}
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(e) => {requestId.current=null;setAmount(e.target.value);}}
                   />
                   <span>créditos</span>
                 </div>
               </label>
               <div className="panel-shortcuts">
-                {[50, 100, 500].map((value) => <button type="button" key={value} className={Number(amount) === value ? "active" : ""} disabled={panel === "withdraw" && value > data.credits} onClick={() => setAmount(String(value))}>{value.toLocaleString("pt-BR")}</button>)}
+                {[50, 100, 500].map((value) => <button type="button" key={value} className={Number(amount) === value ? "active" : ""} disabled={panel === "withdraw" && value > data.credits} onClick={() => {requestId.current=null;setAmount(String(value));}}>{value.toLocaleString("pt-BR")}</button>)}
               </div>
               <small>De 1 a 10.000 créditos por simulação.</small>
               <button
@@ -343,8 +307,8 @@ export default function Platform() {
           )}
           {panel === "profile" && (
             <>
-              <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> Conta pessoal · Créditos virtuais</span></div>
-              <div className="profile-details"><div><span>Seu saldo</span><strong>{data.credits.toLocaleString("pt-BR")} créditos</strong></div><div><span>Tutorial</span><strong>{data.profile.tutorial_seen ? "Já apresentado" : "Pronto para começar"}</strong></div></div>
+              <div className="profile-identity"><div className="profile-avatar">{data.profile.display_name.trim().slice(0, 1).toUpperCase()}</div><strong>{data.profile.display_name}</strong><span><ShieldCheck size={15} /> {data.email || "Conta pessoal"}</span></div>
+              <div className="profile-details profile-stats"><div><span>Partidas</span><strong>{data.summary?.sessions ?? 0}</strong></div><div><span>Rodadas</span><strong>{data.summary?.rounds ?? 0}</strong></div><div><span>Melhor pontuação</span><strong>{data.summary?.best ?? 0}</strong></div><div><span>Indicações</span><strong>{data.summary?.referrals ?? 0}</strong></div></div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -377,6 +341,7 @@ export default function Platform() {
                 </button>
               </form>
               <Link className="profile-tutorial" to="/jogo" search={{ mode: "tutorial" }}><Hand size={19} /> Praticar no tutorial <ArrowRight size={17} /></Link>
+              <div className="profile-actions"><button onClick={()=>open("support")}><Headphones size={18}/> Suporte</button>{data.access?.role && <Link to="/admin"><ShieldCheck size={18}/> Administração</Link>}</div>
               <button className="quiet-button" disabled={signingOut} onClick={signOut}>
                 <LogOut size={16} />
                 Sair da conta
@@ -385,8 +350,7 @@ export default function Platform() {
           )}
           {panel === "invite" && (
             <>
-              <div className="invite-card"><Brand /><div className="invite-friends"><UserRound size={26} /><Sparkles size={28} /><Users size={30} /></div><strong>Boas jogadas são melhores com amigos.</strong><span>Convide sua turma para descobrir o HEXA NEON.</span></div>
-              <div className="invite-steps"><span><b>1</b> Envie seu convite</span><span><b>2</b> Seu amigo cria a conta e joga</span></div>
+              <div className="invite-count"><strong>{data.summary?.referrals ?? 0}</strong><span>amigos chegaram pelo seu convite</span></div>
               <label className="invite-link-label">Seu convite<input aria-label="Seu link de convite" value={inviteUrl} readOnly onFocus={(e) => e.currentTarget.select()} /></label>
               <button className="play-button" onClick={() => void shareInvite()}><Share2 size={21} /> COMPARTILHAR CONVITE</button>
               <button className="quiet-button" onClick={() => void shareInvite(true)}><Copy size={18} /> Copiar link</button>

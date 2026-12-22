@@ -34,3 +34,15 @@ Verificação pendente: entrada com Google/Lovable exige interação com os serv
 - [x] Ampliar Saque e Depósito e enriquecer Perfil e Indique com informações reais disponíveis.
 - [x] Reduzir custo do arraste e encaixe sem alterar regras.
 - [x] Verificar tela pequena, painéis e encaixes no navegador e rodar testes.
+
+## Administração
+- [ ] Criar acesso restrito e permissões de equipe; principal aguarda e-mail informado.
+- [ ] Registrar movimentações idempotentes, partidas e indicações futuras; apresentar métricas reais e usuários.
+- [ ] Criar painel com gráficos, extrato, usuários, indicações, equipe, suporte, relatórios, segurança, adquirentes, webhooks e configurações.
+- [ ] Criar upload e configuração de banners de Jogar, Depósito, Saque e Indique; imagens aguardam usuário.
+- [ ] Melhorar saldo e perfil, reorganizar rodapé e remover faixa de primeiro acesso.
+- [ ] Verificar e reduzir delay adicional nos encaixes.
+- [ ] Preparar verificações periódicas; frequência e publicação aguardam confirmação.
+- [ ] Testar acesso, permissões, dados, painéis e jogabilidade.
+- [ ] Pagamentos reais e bloqueio por IP aguardam definição e integração segura.
+- [ ] Avaliar provedor compatível para apostas com dinheiro real; depende de regras, elegibilidade e credenciais.

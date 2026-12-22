@@ -26,6 +26,8 @@ export default function AuthScreen() {
     [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
+    const referrer=new URLSearchParams(window.location.search).get("convite");
+    if(referrer && /^[0-9a-f-]{36}$/i.test(referrer)) sessionStorage.setItem("hexa-referrer",referrer);
     void supabase.auth.getSession().then(({ data }) => {
       if (data.session) void navigate({ to: "/plataforma", replace: true });
     });

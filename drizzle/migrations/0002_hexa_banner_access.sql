@@ -1,0 +1,3 @@
+create policy hexa_banner_read on storage.objects for select to authenticated using(bucket_id='hexa-banners' and (exists(select 1 from public.site_banners b where b.storage_path=name and b.enabled) or ((select public.hexa_permission('banners')) and (storage.foldername(name))[1]=(select auth.uid())::text)));
+create policy hexa_banner_upload on storage.objects for insert to authenticated with check(bucket_id='hexa-banners' and (select public.hexa_permission('banners')) and (storage.foldername(name))[1]=(select auth.uid())::text);
+create policy hexa_banner_delete on storage.objects for delete to authenticated using(bucket_id='hexa-banners' and (select public.hexa_permission('banners')) and (storage.foldername(name))[1]=(select auth.uid())::text);
