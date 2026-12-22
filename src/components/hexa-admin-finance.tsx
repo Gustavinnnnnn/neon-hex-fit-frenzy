@@ -490,7 +490,7 @@ export function FinanceArea({ userId, filters, tab, onSearch }: AreaProps) {
               </div>
               {selected["last_error"] && <p className="admin-row-note">Última tentativa: {String(selected["last_error"])}</p>}
               <button type="button" className="admin-primary" disabled={review.isPending} onClick={() => review.mutate({ data: { id: cell(selected, "id"), approve: true, reason: "" } })}>
-                {review.isPending ? "Processando..." : "Aprovar e enviar Pix"}
+                {review.isPending ? "Processando..." : "Autorizar saque e enviar Pix"}
               </button>
               <label>
                 Motivo da recusa
