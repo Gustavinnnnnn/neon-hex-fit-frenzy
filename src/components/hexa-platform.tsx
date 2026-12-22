@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
-  ArrowUpFromLine,
   ArrowRight,
   Bell,
   Coins,
