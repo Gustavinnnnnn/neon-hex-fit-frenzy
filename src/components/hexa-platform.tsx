@@ -33,7 +33,8 @@ import beach from "@/assets/hexa-beach.asset.json";
 import "./hexa-home-reference.css";
 import "./hexa-viewport-fit.css";
 const api = getRouteApi("/_authenticated/plataforma");
-export default function Platform() {
+export default function countCredits(value: number) { return Number(value ?? 0).toLocaleString("pt-BR"); }
+function Platform() {
   const { userId } = api.useRouteContext();
   const { data } = useSuspenseQuery(platformQuery(userId));
   const qc = useQueryClient(),
@@ -55,7 +56,7 @@ export default function Platform() {
 
   // Warm wallet data and panel artwork while the home screen is idle.
   useEffect(() => {
-    void qc.prefetchQuery(financeQuery(userId));
+    if (!data.is_demo) void qc.prefetchQuery(financeQuery(userId));
     for (const item of data.banners ?? []) {
       if (!item.url) continue;
       const image = new Image();
@@ -129,13 +130,8 @@ export default function Platform() {
       <div className="platform-shell">
         <header className="platform-header platform-home-header hexa-reference-header">
           <div className="platform-site-brand"><img className="hexa-logo-image" src="/hexa-logo.svg" alt="HEXA WIN" /></div>
-          <div className="wallet-pill platform-home-balance hexa-reference-balance">
-            <div>
-              <small>SALDO</small>
-              <strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong>
-            </div>
-            <Wallet aria-hidden="true" />
-          </div>
+          {data.is_demo ? <div className="wallet-pill platform-home-balance hexa-reference-balance"><div><small>CRÉDITOS DEMO</small><strong data-testid="wallet-balance">{countCredits(data.credits)}</strong></div><Wallet aria-hidden="true" /></div> : <div className="wallet-pill platform-home-balance hexa-reference-balance"><div><small>SALDO</small><strong data-testid="wallet-balance">{formatBRL(data.balance_cents)}</strong></div><Wallet aria-hidden="true" /></div>}
+          {data.is_demo && <span className="hexa-demo-badge">MODO DEMONSTRAÇÃO</span>}
           <span className="hexa-notification" aria-label="Notificações">
             <Bell aria-hidden="true" />
             <i />
@@ -172,8 +168,8 @@ export default function Platform() {
           )}
         </section>
         <nav className="platform-nav platform-home-nav hexa-reference-nav" aria-label="Navegação da plataforma">
-          <button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
-          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button>
+          {!data.is_demo && <><button className="platform-nav-deposit" onClick={() => open("deposit")}><ArrowDownToLine/><span>Depositar</span></button>
+          <button className="platform-nav-withdraw" onClick={() => open("withdraw")}><Coins/><span>Sacar</span></button></>}
           <Link className="platform-nav-play" to="/jogo" search={{ mode: "tutorial" }} aria-label="Jogar"><Play fill="currentColor" aria-hidden="true"/><span>Jogar</span></Link>
           <button onClick={() => open("invite")}><Users/><span>Indique</span></button>
           <button onClick={() => open("profile")}><UserRound/><span>Perfil</span></button>
