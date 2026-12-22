@@ -33,8 +33,12 @@ export default function AuthScreen() {
     if(affiliateCode && /^[A-Z0-9]{4,20}$/i.test(affiliateCode)) { sessionStorage.setItem("hexa-affiliate-code",affiliateCode.toUpperCase()); void trackClick({data:{code:affiliateCode.toUpperCase()}}).catch(()=>{}); }
     const referrer=new URLSearchParams(window.location.search).get("convite");
     if(referrer && /^[0-9a-f-]{36}$/i.test(referrer)) sessionStorage.setItem("hexa-referrer",referrer);
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/plataforma", replace: true });
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) {
+        const code=sessionStorage.getItem("hexa-affiliate-code");
+        if(code){await supabase.rpc("hexa_claim_affiliate",{p_code:code});sessionStorage.removeItem("hexa-affiliate-code");}
+        void navigate({ to: "/plataforma", replace: true });
+      }
     });
   }, [navigate]);
   async function submit(e: FormEvent<HTMLFormElement>) {
